@@ -53,7 +53,7 @@ script that FLowstate regenerates for every job.
 3. Close FL Studio, then:
 
 ```bash
-git clone https://github.com/Yogurt-Kr/FLowstate.git
+git clone https://github.com/O3O-2022/FLowstate.git
 cd FLowstate
 uv sync
 uv run flowstate-setup --register
