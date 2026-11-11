@@ -11,6 +11,8 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
 ![Tests](https://img.shields.io/badge/tests-49%20passing-2EA44F)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+[![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/PTPV93Zd59) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
+
 </div>
 
 > "슬픈 로파이 곡 만들어줘"
