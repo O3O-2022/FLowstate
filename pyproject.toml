@@ -10,6 +10,10 @@ dependencies = [
     "python-rtmidi>=1.5.8",
 ]
 
+[project.urls]
+Homepage = "https://github.com/O3O-2022/FLowstate"
+Issues = "https://github.com/O3O-2022/FLowstate/issues"
+
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 

@@ -8,8 +8,8 @@ from typing import Any, Literal
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from . import (__version__, arrange, audio_guard, midifile, pianoroll, songs, theory,
-               winkeys)
+from . import (__version__, arrange, audio_guard, instruments, midifile, pianoroll, songs,
+               theory, winkeys)
 from .client import FLBridgeError, FLClient
 
 mcp = MCPServer(
@@ -703,6 +703,84 @@ def fl_new_song(genre: str = "trap", discard_unsaved: bool = False) -> dict:
                      "Use fl_compose_* with channel= to write parts.")}
 
 
+# ------------------------------------------------------- add instruments
+def _free_mixer_track(exclude: set[int]) -> int | None:
+    for t in _call("mixer.list", include_unnamed=True):
+        if t["index"] > 0 and t["index"] not in exclude and t["name"].startswith("Insert "):
+            return t["index"]
+    return None
+
+
+@mcp.tool()
+def fl_add_instrument(role: Literal["bass", "sub", "pad", "chords", "lead", "melody",
+                                    "pluck", "keys"],
+                      name: str | None = None, source_channel: int | None = None) -> dict:
+    """Add a new instrument channel for a role, even to an empty project.
+
+    FL's API cannot create channels, so this clones a synth channel that is
+    already in the project (3x Osc preferred, then FLEX, DX10, ...) with FL's
+    Alt+C, renames and colors it, gives it its own mixer track and, for
+    3x Osc, shapes the sound for the role (saw bass, detuned pad, square
+    lead, ...). FL comes to the front for a moment.
+    """
+    gens = _call("plugins.list")["generators"]
+    if source_channel is not None:
+        src = next((g for g in gens if g["channel"] == source_channel), None)
+        if not src or not src.get("name"):
+            raise ToolError(f"channel {source_channel} has no synth plugin to clone")
+    else:
+        src = instruments.pick_source(gens)
+    if src is None:
+        raise ToolError("No synth channel to clone in this project. Start from a genre "
+                        "template (fl_new_song) or add any synth to the channel rack once.")
+    prep = _call("channels.prepare_clone", index=src["channel"])
+    if not winkeys.send_shortcut(0x12, 0x43):  # Alt+C: clone channel
+        raise ToolError("Could not focus FL Studio to clone the channel.")
+    for _ in range(20):
+        count = len(_call("channels.list"))
+        if count > prep["count"]:
+            break
+        time.sleep(0.1)
+    else:
+        raise ToolError("FL did not clone the channel (is a menu or dialog open?).")
+    new = src["channel"] + 1  # FL inserts the clone right after the original
+    label = name or role.capitalize()
+    used = {c["mixer_track"] for c in _call("channels.list") if c.get("mixer_track")}
+    track = _free_mixer_track(used)
+    ops = [{"method": "channels.set", "params": _clean(
+        index=new, name=label, color=instruments.ROLE_COLORS.get(role), mixer_track=track)}]
+    if track is not None:
+        ops.append({"method": "mixer.set", "params": {"index": track, "name": label}})
+        ops.append({"method": "mixer.set_extra", "params": {
+            "index": track, "color": instruments.ROLE_COLORS.get(role, "#888888")}})
+    for pname, value in instruments.recipe_for(role, src["name"]).items():
+        ops.append({"method": "plugins.set_param", "params": {
+            "channel": new, "param_name": pname, "value": round(value, 4)}})
+    results = _call("batch", ops=ops, undo_name=f"Claude: add {label}", stop_on_error=False)
+    errors = [r["error"] for r in results if "error" in r]
+    return {"channel": new, "name": label, "role": role, "cloned_from": src["channel_name"],
+            "plugin": src["name"], "mixer_track": track,
+            "sound": {"3x osc": "synthesized for the role by a 3x Osc recipe",
+                      "flex": "FLEX preset of the source, envelope shaped for the role"}
+            .get(src["name"].lower(), "copy of the source sound (shape it with "
+                 "fl_plugin_set_param)"),
+            "errors": errors}
+
+
+def _drums_to_steps(notes: list[dict], total_steps: int) -> dict[str, list[int]]:
+    """Song-builder drum notes -> per-instrument step velocities (16ths)."""
+    by_pitch = {v: k for k, v in theory.DRUMS.items()}
+    rows: dict[str, list[int]] = {}
+    for n in notes:
+        inst = by_pitch.get(n["pitch"])
+        step = int(round(n["start"] * 4))
+        if inst is None or not 0 <= step < total_steps:
+            continue
+        row = rows.setdefault(inst, [0] * total_steps)
+        row[step] = max(row[step], int(n["velocity"]))
+    return rows
+
+
 # --------------------------------------------------------- song builder
 @mcp.tool()
 def fl_song_plan(genre: str, mood: str | None = None, key: str | None = None,
@@ -717,32 +795,91 @@ def fl_song_plan(genre: str, mood: str | None = None, key: str | None = None,
     return p.summary()
 
 
+INSTRUMENT_MODES = {
+    "template": "Open FL's genre template (instruments, effects and mixer ready). "
+                "Replaces the open project.",
+    "existing": "Use only the channels already in the project (yours).",
+    "auto": "Keep the project and add any missing instruments automatically "
+            "(cloned synths shaped for bass, chords, lead).",
+}
+
+
+@mcp.tool()
+def fl_song_questions() -> dict:
+    """Questions to ask the user BEFORE making a song, with choices.
+
+    Ask them (as multiple-choice questions if your client supports it), then
+    call fl_song_plan to show the plan, and fl_make_song after the user agrees.
+    Includes the channels already in the project so the user can pick which
+    of their own sounds to use.
+    """
+    try:
+        gens = _call("plugins.list")["generators"]
+        channels = [{"channel": g["channel"], "name": g["channel_name"],
+                     "plugin": g.get("name") or "sampler"} for g in gens]
+    except ToolError:
+        channels = []
+    return {"questions": [
+        {"id": "genre", "question": "What style should the song be?",
+         "choices": list(arrange.GENRES)},
+        {"id": "mood", "question": "What feeling?",
+         "choices": list(arrange.MINOR) + list(arrange.MAJOR)},
+        {"id": "tempo", "question": "How fast?",
+         "choices": ["genre default", "slower", "faster", "exact BPM"]},
+        {"id": "length", "question": "How long / which structure?",
+         "choices": list(arrange.STRUCTURES)},
+        {"id": "instruments", "question": "Which instruments should I use?",
+         "choices": [{"value": k, "description": v} for k, v in INSTRUMENT_MODES.items()]},
+        {"id": "roles", "question": "(existing/auto) Which of your channels for drums, "
+         "bass, chords and melody? Leave empty to let FLowstate choose.",
+         "channels_in_project": channels},
+    ], "after": "Summarize the answers, call fl_song_plan, confirm, then fl_make_song."}
+
+
 @mcp.tool()
 def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
                  bpm: int | None = None, structure: str = "standard",
                  progression: list[str] | None = None, seed: int | None = None,
-                 new_project: bool = True, discard_unsaved: bool = False,
+                 instruments_mode: Literal["template", "existing", "auto"] = "template",
+                 discard_unsaved: bool = False,
                  roles: dict[str, int] | None = None) -> dict:
-    """Make a whole song from a short description: opens the matching FL genre
-    template (instruments, effects and mixer ready), sets the tempo, and
-    writes drums, bass, chords and melody for every section (intro, verse,
-    chorus, ...) into one long pattern with section markers.
+    """Make a whole song: drums, bass, chords and melody for every section
+    (intro, verse, chorus, ...) in one long pattern with section markers.
 
-    Use this when a beginner says things like "make me a sad lofi song".
-    new_project=false writes into the open project instead (give roles like
-    {"drums": 0, "bass": 2, "chords": 7, "melody": 4} if names don't match).
+    Ask the user first (fl_song_questions) unless they already said what they
+    want. instruments_mode:
+    - "template": open the matching FL genre template (instruments ready).
+    - "existing": use only channels already in the project; roles can map
+      {"drums": 0, "bass": 2, "chords": 7, "melody": 4}.
+    - "auto": keep the project and add missing instruments (fl_add_instrument);
+      drum samples on the step sequencer (Kick/Snare/Clap/Hat names) are used
+      when there is no drum plugin.
     It does not start playback.
     """
     plan = _theory(arrange.plan_song, genre, mood, key, bpm, structure, progression, seed)
-    if new_project:
+    added = []
+    if instruments_mode == "template":
         g = arrange.resolve_genre(genre)
-        opened = fl_new_song(g.template, discard_unsaved)
-        instruments = opened["instruments"]
+        inst = fl_new_song(g.template, discard_unsaved)["instruments"]
     else:
-        instruments = [{"channel": x["channel"], "name": x["channel_name"],
-                        "plugin": x.get("name")} for x in _call("plugins.list")["generators"]]
-    mapping = dict(arrange.map_roles(instruments))
+        inst = [{"channel": x["channel"], "name": x["channel_name"], "plugin": x.get("name")}
+                for x in _call("plugins.list")["generators"]]
+    mapping = dict(arrange.map_roles(inst))
     mapping.update(roles or {})
+    step_drums = None
+    if instruments_mode in ("existing", "auto") and "drums" not in mapping:
+        names = {c["index"]: c["name"].lower() for c in _call("channels.list")}
+        if any(any(w in n for w in ("kick", "snare", "clap", "hat")) for n in names.values()):
+            step_drums = True
+    if instruments_mode == "auto":
+        for role in ("bass", "chords", "melody"):
+            if role not in mapping:
+                res = fl_add_instrument("lead" if role == "melody" else role)
+                added.append(res)
+                mapping[role] = res["channel"]
+                # cloning inserts a channel: shift indexes after it
+                mapping = {r: (i + 1 if i >= res["channel"] and r != role else i)
+                           for r, i in mapping.items()}
     _call("transport.stop")
     _call("transport.set_loop_mode", mode="pattern")
     _call("tempo.set", bpm=plan.bpm)
@@ -755,6 +892,26 @@ def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
         notes = plan.parts[role]
         if not notes:
             continue
+        if role == "drums" and role not in mapping and step_drums:
+            rows = _drums_to_steps(notes, int(plan.length_beats * 4))
+            ops = []
+            names = {c["index"]: c["name"].lower() for c in _call("channels.list")}
+            used = []
+            for drum, row in rows.items():
+                aliases = _DRUM_ALIASES.get(drum, [drum])
+                ch = next((i for i, n in names.items() if any(a in n for a in aliases)
+                           and not (drum == "hat" and "open" in n)), None)
+                if ch is None:
+                    continue
+                used.append(drum)
+                ops.append({"method": "channels.set_steps",
+                            "params": {"index": ch, "steps": [v > 0 for v in row]}})
+                ops.append({"method": "channels.set_step_params", "params": {
+                    "index": ch, "param": "velocity",
+                    "values": {str(s): v for s, v in enumerate(row) if v}}})
+            _call("batch", ops=ops, undo_name="Claude drums", stop_on_error=False)
+            written["drums"] = {"step_sequencer": used, "applied": True}
+            continue
         if role not in mapping:
             missing.append(role)
             continue
@@ -764,7 +921,8 @@ def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
         written[role] = {"channel": mapping[role], "notes": len(notes),
                          "applied": res.get("applied")}
     out = plan.summary()
-    out.update({"pattern": current, "instruments": mapping, "written": written,
+    out.update({"pattern": current, "instruments_mode": instruments_mode,
+                "instruments": mapping, "added_instruments": added, "written": written,
                 "missing_roles": missing,
                 "next": ("Ask the user to listen (fl_transport play, headphones). "
                          "Then refine: fl_mixer_*, fl_plugin_*, or regenerate a "

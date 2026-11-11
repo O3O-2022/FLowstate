@@ -74,6 +74,26 @@ def _force_foreground(hwnd: int) -> bool:
     return user32.GetForegroundWindow() == hwnd
 
 
+def send_shortcut(*vks: int) -> bool:
+    """Press a key combination in FL Studio (modifiers first), then give focus
+    back to the window that had it."""
+    hwnd = find_fl_window()
+    if not hwnd:
+        return False
+    previous = user32.GetForegroundWindow()
+    try:
+        if not _force_foreground(hwnd):
+            return False
+        seq = [_key(vk, False) for vk in vks] + [_key(vk, True) for vk in reversed(vks)]
+        arr = (INPUT * len(seq))(*seq)
+        sent = user32.SendInput(len(seq), arr, ctypes.sizeof(INPUT))
+        time.sleep(0.15)
+        return sent == len(seq)
+    finally:
+        if previous and previous != hwnd:
+            _force_foreground(previous)
+
+
 def run_last_pianoroll_script() -> bool:
     """Press Ctrl+Alt+Y in FL Studio and restore the previous focus."""
     hwnd = find_fl_window()

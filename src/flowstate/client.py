@@ -12,8 +12,9 @@ from typing import Any, Callable
 PORT_NAME = os.environ.get("FLOWSTATE_MIDI_PORT", "loopMIDI")
 NOT_RUNNING_HELP = (
     "FL Studio did not answer. Make sure FL Studio is open and, in Options > "
-    "MIDI settings, the '{port}' input uses Controller type 'FL Studio MCP "
-    "Bridge' and the '{port}' output has the same Port number as that input."
+    "MIDI settings, the '{port}' input uses Controller type 'FLowstate' and "
+    "the '{port}' output has the same Port number as that input (run "
+    "`flowstate-setup` with FL closed to set this up)."
 )
 
 

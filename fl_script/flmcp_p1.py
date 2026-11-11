@@ -530,6 +530,21 @@ def _pianoroll_open(p):
             "focused": bool(ui.getFocused(midi.widPianoRoll))}
 
 
+@rpc("channels.prepare_clone")
+def _ch_prepare_clone(p):
+    """Select one channel and focus the channel rack, so the MCP server can
+    press Alt+C (FL's 'clone channel'; the scripting API cannot add channels)."""
+    c, ui, midi, g = fl("channels"), fl("ui"), fl("midi"), fl("general")
+    i = _chan(p)
+    if not g.safeToEdit():
+        raise RpcError("FL is busy (a dialog or menu is open); try again")
+    ui.showWindow(midi.widChannelRack)
+    c.selectOneChannel(i)
+    ui.setFocused(midi.widChannelRack)
+    return {"count": c.channelCount(), "selected": c.selectedChannel(),
+            "focused": bool(ui.getFocused(midi.widChannelRack))}
+
+
 @rpc("channels.audition")
 def _ch_audition(p):
     """Play one note on a channel (note on now; send velocity 0 to stop)."""

@@ -1,36 +1,57 @@
 ---
 name: flowstate
-description: Make and edit music in FL Studio by talking, through the FLowstate MCP tools (fl_*). Use whenever the user wants to create a song, beat, chord progression, bass line, melody or drum groove in FL Studio, change tempo/mix/plugins, or asks things like "make me a sad lofi song", "트랩 비트 만들어줘", "add a bass line", "make the drums punchier". Written for beginners who do not know FL Studio.
+description: Make and edit music in FL Studio by talking, through the FLowstate MCP tools (fl_*). Use whenever the user wants to create a song, beat, chord progression, bass line, melody or drum groove in FL Studio, add instruments, change tempo/mix/plugins, or asks things like "make me a sad lofi song", "트랩 비트 만들어줘", "add a bass line", "make the drums punchier". Written for beginners who do not know FL Studio.
 ---
 
 # FLowstate: music in FL Studio by talking
 
-The user may know nothing about FL Studio or music theory. Speak plainly,
-never ask them to click around in FL unless a tool says it is required, and
-make choices for them (key, tempo, chords) unless they care.
+The user may know nothing about FL Studio or music theory. Speak plainly in
+their language, never ask them to click around in FL unless a tool says it is
+required, and turn vague wishes into concrete choices for them.
 
 ## First check
 
 Call `fl_ping`. If it fails, FL Studio is closed or not set up: tell the user
 to open FL Studio (and loopMIDI), or to run `flowstate-setup` once.
 
-## Making a whole song (most requests)
+## Making a song: ask, plan, then make
 
-1. Optional preview: `fl_song_plan(genre, mood)` and describe it in one or
-   two sentences (key, tempo, sections).
-2. `fl_make_song(genre, mood, ...)`. It opens a matching FL genre template
-   (instruments, effects and mixer included), sets the tempo and writes
-   drums, bass, chords and melody for every section.
-   - If it refuses because of unsaved changes, ASK the user before calling
-     again with `discard_unsaved=true`. Never discard work silently.
-   - `new_project=false` writes into the open project instead.
-3. Tell the user what was made and that they can press play (Space in FL)
-   to listen. Do not start playback yourself unless they ask.
+1. **Ask first.** Call `fl_song_questions` and ask its questions as
+   multiple-choice questions (use your client's question tool if it has one,
+   several questions at once). Skip a question the user already answered
+   ("sad lofi" answers genre and mood). Always ask the **instruments**
+   question unless they said it:
+   - `template`: open FL's genre template (full band ready; replaces the
+     open project).
+   - `existing`: use only the channels already in their project. Show them
+     `channels_in_project` and let them pick channels for drums, bass,
+     chords and melody (or let FLowstate choose by name).
+   - `auto`: keep their project and add missing instruments automatically.
+2. **Show the plan.** Call `fl_song_plan(...)` with their answers and
+   describe it in two or three short lines: key, tempo, chord progression,
+   sections, which instrument plays what. Ask "make it?" and wait for yes.
+3. **Make it.** `fl_make_song(..., instruments_mode=..., roles=...)` with
+   the same arguments and `seed` as the plan, so the result matches.
+   - If it refuses because of unsaved changes, ASK before calling again with
+     `discard_unsaved=true`. Never discard work silently.
+4. Say what was made and that they can press play (Space in FL) to listen.
+   Do not start playback yourself unless they ask.
 
 Genres: lofi, chillout, trap, hiphop, house, edm, dnb, reggaeton, pop, rock.
 Moods: sad, dark, chill, epic, happy, dreamy, uplifting. Korean words work
-(로파이, 트랩, 슬픈, 신나는, 몽환 ...). Same `seed` = same song, so remember the
-seed to make small changes later.
+(로파이, 트랩, 슬픈, 신나는, 몽환 ...). Keep the `seed` to make small changes later.
+
+## Instruments
+
+- Add a sound for a role, even to an empty project:
+  `fl_add_instrument("bass" | "sub" | "pad" | "chords" | "lead" | "pluck" | "keys")`.
+  It clones a synth already in the project (3x Osc gets a sound designed for
+  the role, FLEX keeps its preset and gets a matching envelope) and gives it
+  its own mixer track. If the project has no synth at all, suggest the
+  `template` mode or ask the user to drag any synth into the channel rack once.
+- The user's own sounds (a bass they like, a sample, a VST): any channel in
+  the project can be used. Find it with `fl_channels_list` /
+  `fl_plugins_list` and pass its index as `channel` or in `roles`.
 
 ## Changing one part
 
@@ -38,10 +59,10 @@ seed to make small changes later.
 - Bass: `fl_compose_bass(progression, channel, style=...)`
 - Melody: `fl_compose_melody(key, bars, channel, chords=...)`
 - Drums: `fl_drum_groove(style, fpc_channel=...)` for FPC drum kits, or
-  without `fpc_channel` for step-sequencer channels.
+  without `fpc_channel` for sample channels on the step sequencer.
 - Exact notes: `fl_write_notes(channel, notes, mode)`.
 Keep the song's key and progression (from `fl_make_song`'s result) so new
-parts fit. Use `fl_channels_list` or `fl_plugins_list` to find channels.
+parts fit.
 
 ## Mixing and sound
 
@@ -63,5 +84,9 @@ parts fit. Use `fl_channels_list` or `fl_plugins_list` to find channels.
 - Piano roll writes press Ctrl+Alt+Y in FL for a moment. If notes do not
   appear after FL was restarted, ask the user to run
   Tools > Scripting > FLowstate once in any piano roll, then retry.
+- Genre templates may contain plugins the user's FL edition does not own
+  (trial versions; a saved project reopens with them locked). If the user
+  says they use Fruity Edition and want to keep the project, prefer
+  `existing` or `auto`.
 - `fl_read_notes` only knows notes Claude wrote in this session.
 - Use `fl_api_call` only when no dedicated tool exists.

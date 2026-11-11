@@ -3,12 +3,13 @@
 # FLowstate
 
 **Make music in FL Studio by talking to Claude.**
-FL Studio를 몰라도, 말로 곡을 만듭니다.
 
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
+[![Tests](https://github.com/O3O-2022/FLowstate/actions/workflows/tests.yml/badge.svg)](https://github.com/O3O-2022/FLowstate/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FL Studio](https://img.shields.io/badge/FL%20Studio-2026-FF7F00)
+![FL Studio](https://img.shields.io/badge/FL%20Studio-2024%2B-FF7F00)
 ![MCP](https://img.shields.io/badge/MCP-server-6E56CF)
-![Tests](https://img.shields.io/badge/tests-49%20passing-2EA44F)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 [![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/PTPV93Zd59) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
@@ -19,7 +20,7 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
   <img src="docs/assets/demo.gif" width="560" alt="FLowstate building a sad lofi song in FL Studio">
 </p>
 
-> "슬픈 로파이 곡 만들어줘"
+> "Make me a sad lofi song" (said here in Korean: "슬픈 로파이 곡 만들어줘")
 >
 > → FL opens a chillout template with drums, sub bass, pads and piano, sets
 > 86 BPM in E minor, and writes a 40-bar song: intro, verse, chorus, verse,
@@ -34,13 +35,27 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
 | | |
 |---|---|
 | 🎼 **Whole songs from one sentence** | 10 genres × 7 moods, sections, a hook that comes back in every chorus |
+| 💬 **Asks before it makes** | style, mood, tempo, length and which instruments, as multiple-choice questions; shows the plan first |
 | 🎹 **Writes into the piano roll** | voice-led chords, bass lines that follow them, singable melodies, drum grooves |
+| 🎚️ **Adds instruments** | missing bass, pad or lead? It adds a channel, designs the sound and gives it a mixer track |
 | 🎛️ **Reads and changes the project** | channels, mixer (volume in dB, EQ in Hz, routing, effect slots), plugin parameters by name, presets, patterns, markers, tempo |
 | 📈 **Measures** | per-track peak meter while playing, gain-staging report |
 | ↩️ **Safe** | one undo step per batch of edits, crash guards for FL's plugin API, headphones-only mode for public places |
 | 🧩 **Everything else** | `fl_api_call` reaches all ~400 FL scripting functions |
 
-51 tools in total. Claude learns how to use them from the bundled skill.
+53 tools in total. Claude learns how to use them from the bundled skill. You
+can speak any language Claude understands.
+
+## How a song is made
+
+1. **You ask:** "Make me a song."
+2. **Claude asks back** (multiple choice): genre, mood, tempo, length, and
+   which instruments to use:
+   - **Genre template:** FL's own template for the genre, full band ready.
+   - **My channels only:** the sounds already in your project.
+   - **Add automatically:** keep your project and add missing instruments.
+3. **Claude shows the plan:** key, tempo, chords, sections, who plays what.
+4. **You say yes**, and FLowstate writes every part into FL.
 
 ## How it works
 
@@ -51,7 +66,9 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
 FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
 ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
 virtual MIDI port (about 12 ms per call). Notes are written by a piano roll
-script that FLowstate regenerates for every job.
+script that FLowstate regenerates for every job. FL's API cannot create
+channels, so new instruments are clones of a synth in the project (FL's own
+Alt+C) that FLowstate then reshapes.
 
 ## Install (Windows, FL Studio 2024+)
 
@@ -77,25 +94,50 @@ restart, and FLowstate re-runs it with Ctrl+Alt+Y.
 
 ## Try saying
 
-- "트랩 비트 만들어줘, 어둡게"
-- "make a happy pop song in G major at 110 BPM"
-- "add a walking bass line to the chords"
-- "the kick is too loud, lower it 3 dB and cut the low end of the pads"
-- "find the cutoff on the lead synth and make it darker"
+- "Make a dark trap beat"
+- "Make a happy pop song in G major at 110 BPM, with my own channels"
+- "Add a pad and write chords on it"
+- "The kick is too loud, lower it 3 dB and cut the low end of the pads"
+- "Find the cutoff on the lead synth and make it darker"
+
+## Use your own sounds
+
+FLowstate writes music for **any instrument or sample already in your
+project**: your favourite bass synth, a vocal chop in a sampler, a drum kit in
+FPC, a third-party VST. Drag the sound into the channel rack once, then say
+which channel to use:
+
+- "Write the bass line on my *Reese Bass* channel"
+- "Use *Kick*, *Snare* and *Hats* for a boom bap groove"
+- "Make a lofi song, but put the chords on *Rhodes*"
+
+Under the hood: `fl_make_song(instruments_mode="existing", roles={"bass": 3, ...})`,
+`fl_compose_*(channel=...)`, `fl_drum_groove(channels_map=...)` for one-shot
+samples on the step sequencer, `fl_drum_groove(fpc_channel=...)` for drum
+plugins, and `fl_add_instrument(role)` for anything that is missing.
 
 ## Limitations (honest)
 
 - FL's scripting API cannot place patterns in the playlist, so a song lives
   in one long pattern (play it in pattern mode).
+- FL's API cannot create channels from scratch. Adding instruments clones a
+  synth that is already in the project (3x Osc gets a designed sound, FLEX
+  keeps its preset with a role-shaped envelope). A project with no synth at
+  all needs the genre template or one synth dragged in.
 - Piano roll notes cannot be read back; FLowstate remembers what it wrote.
-- Writing notes brings FL to the front for about 0.2 s.
+- Writing notes and adding instruments bring FL to the front for about 0.2 s.
+- FL's genre templates can include plugins your FL edition does not own
+  (e.g. Harmless or Maximus in Fruity Edition). They play as trial versions,
+  and a project saved with them reopens with those plugins locked. Use
+  "my channels only" or "add automatically" if that matters to you.
+- No audio demo yet; rendering needs a saved project.
 - Windows only for now.
 
 ## Development
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 49 tests, no FL Studio needed (fake FL modules)
+uv run pytest               # 52 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
 

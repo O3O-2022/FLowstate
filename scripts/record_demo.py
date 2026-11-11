@@ -86,7 +86,7 @@ t = threading.Thread(target=recorder, daemon=True)
 t.start()
 time.sleep(1.0)
 # Demo only: discards whatever project is open. Run it on an empty FL.
-result = server.fl_make_song(genre, mood=mood, seed=seed, new_project=True,
+result = server.fl_make_song(genre, mood=mood, seed=seed, instruments_mode="template",
                              discard_unsaved=True)
 time.sleep(1.5)
 stop.set()
