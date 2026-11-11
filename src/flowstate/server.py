@@ -784,14 +784,18 @@ def _drums_to_steps(notes: list[dict], total_steps: int) -> dict[str, list[int]]
 # --------------------------------------------------------- song builder
 @mcp.tool()
 def fl_song_plan(genre: str, mood: str | None = None, key: str | None = None,
-                 bpm: int | None = None, structure: str = "standard",
-                 progression: list[str] | None = None, seed: int | None = None) -> dict:
-    """Preview a full song without touching FL: key, tempo, chord progression
-    and sections. genre: lofi, chillout, trap, hiphop, house, edm, dnb,
-    reggaeton, pop, rock (Korean names work too). mood: sad, dark, chill,
-    epic, happy, dreamy, uplifting (or Korean words like 슬픈, 신나는, 몽환).
-    structure: short, standard, full, edm, loop. Same seed = same song."""
-    p = _theory(arrange.plan_song, genre, mood, key, bpm, structure, progression, seed)
+                 bpm: int | None = None, structure: str | None = None,
+                 progression: list[str] | None = None, seed: int | None = None,
+                 seconds: float | None = None) -> dict:
+    """Preview a full song without touching FL: key, tempo, chord progression,
+    sections and duration. genre: lofi, chillout, trap, hiphop, house, edm,
+    dnb, reggaeton, pop, rock, phonk (Korean names work too: 퐁크, 로파이...).
+    mood: sad, dark, chill, epic, happy, dreamy, uplifting (or 슬픈, 신나는, 몽환).
+    structure: clip (16 bars), short, standard, full, edm, loop.
+    seconds: target length (e.g. 30); picks structure and tempo to fit.
+    Same seed = same song."""
+    p = _theory(arrange.plan_song, genre, mood, key, bpm, structure, progression, seed,
+                seconds)
     return p.summary()
 
 
@@ -838,8 +842,9 @@ def fl_song_questions() -> dict:
 
 @mcp.tool()
 def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
-                 bpm: int | None = None, structure: str = "standard",
+                 bpm: int | None = None, structure: str | None = None,
                  progression: list[str] | None = None, seed: int | None = None,
+                 seconds: float | None = None,
                  instruments_mode: Literal["template", "existing", "auto"] = "template",
                  discard_unsaved: bool = False,
                  roles: dict[str, int] | None = None) -> dict:
@@ -856,7 +861,8 @@ def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
       when there is no drum plugin.
     It does not start playback.
     """
-    plan = _theory(arrange.plan_song, genre, mood, key, bpm, structure, progression, seed)
+    plan = _theory(arrange.plan_song, genre, mood, key, bpm, structure, progression, seed,
+                   seconds)
     added = []
     if instruments_mode == "template":
         g = arrange.resolve_genre(genre)

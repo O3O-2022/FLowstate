@@ -63,6 +63,29 @@ def test_melody_in_key_and_roles():
     assert arrange.map_roles(chillout) == {"drums": 0, "bass": 1, "chords": 2, "melody": 7}
 
 
+def test_phonk_30_seconds():
+    p = arrange.plan_song("퐁크", seconds=30, seed=1)
+    s = p.summary()
+    assert s["genre"] == "phonk" and s["mood"] == "dark"
+    assert abs(s["duration_seconds"] - 30) <= 1.5
+    lo, hi = arrange.GENRES["phonk"].bpm
+    assert lo <= p.bpm <= hi
+    assert [m["name"] for m in p.markers] == ["Intro", "Drop", "Outro"]
+    # the cowbell riff is a steady 8th-note ostinato over the whole song
+    starts = sorted(n["start"] for n in p.parts["melody"])
+    assert starts[:4] == [0.0, 0.5, 1.0, 1.5]
+    assert len(p.parts["melody"]) == 8 * int(p.length_beats // 4)
+    assert all(n["length"] >= 2 for n in p.parts["bass"])  # long 808s
+
+
+def test_fit_length_prefers_genre_tempo():
+    g = arrange.GENRES["lofi"]
+    structure, bpm = arrange.fit_length(60, g, None, None)
+    beats = arrange.structure_bars(structure) * 4
+    assert g.bpm[0] <= bpm <= g.bpm[1]
+    assert abs(beats * 60 / bpm - 60) <= 6
+
+
 def test_unknown_inputs():
     with pytest.raises(t.TheoryError):
         arrange.plan_song("polka")

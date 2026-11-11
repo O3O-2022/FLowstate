@@ -37,9 +37,11 @@ to open FL Studio (and loopMIDI), or to run `flowstate-setup` once.
 4. Say what was made and that they can press play (Space in FL) to listen.
    Do not start playback yourself unless they ask.
 
-Genres: lofi, chillout, trap, hiphop, house, edm, dnb, reggaeton, pop, rock.
+Genres: lofi, chillout, trap, hiphop, house, edm, dnb, reggaeton, pop, rock,
+phonk (drift phonk: cowbell riff, long 808s). A length like "30 seconds"
+goes in `seconds=30` (tempo and bars are chosen to fit).
 Moods: sad, dark, chill, epic, happy, dreamy, uplifting. Korean words work
-(로파이, 트랩, 슬픈, 신나는, 몽환 ...). Keep the `seed` to make small changes later.
+(로파이, 트랩, 퐁크, 슬픈, 신나는, 몽환 ...). Keep the `seed` to make small changes later.
 
 ## Instruments
 

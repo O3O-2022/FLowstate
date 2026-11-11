@@ -34,7 +34,7 @@
 
 | | |
 |---|---|
-| 🎼 **Whole songs from one sentence** | 10 genres × 7 moods, sections, a hook that comes back in every chorus |
+| 🎼 **Whole songs from one sentence** | 11 genres (incl. phonk) × 7 moods, any length, sections, a hook that comes back in every chorus |
 | 💬 **Asks before it makes** | style, mood, tempo, length and which instruments, as multiple-choice questions; shows the plan first |
 | 🎹 **Writes into the piano roll** | voice-led chords, bass lines that follow them, singable melodies, drum grooves |
 | 🎚️ **Adds instruments** | missing bass, pad or lead? It adds a channel, designs the sound and gives it a mixer track |
@@ -137,7 +137,7 @@ plugins, and `fl_add_instrument(role)` for anything that is missing.
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 52 tests, no FL Studio needed (fake FL modules)
+uv run pytest               # 55 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
 

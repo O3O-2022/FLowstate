@@ -379,6 +379,10 @@ GROOVES = {
                   "hat": "x.x.x.x.x.x.x.x."},
     "rock": {"kick": "x.......x.x.....", "snare": "....x.......x...",
              "hat": "x.x.x.x.x.x.x.x.", "crash": "x..............."},
+    # drift phonk: driving kick, hard clap on 2 and 4, busy hats with accents
+    "phonk": {"kick": "x.....x...x...x.", "clap": "....x.......x...",
+              "snare": "....x.......x..o", "hat": "xoxoxoxoxoxoxoxx",
+              "open_hat": "......x.......x."},
 }
 
 
@@ -454,6 +458,38 @@ def melody(key: str, bars: int = 4, density: float = 0.5, octave: int = 5,
                       "velocity": 95 if t % 1 == 0 else 80})
         t += length
     return {"notes": notes, "length_beats": total}
+
+
+RIFF_SHAPES = {
+    # positions in the chord-tone ladder for 8 eighth notes (one bar)
+    "phonk": [0, 2, 1, 2, 0, 2, 3, 2],
+    "arp": [0, 1, 2, 3, 2, 1, 0, 1],
+    "pulse": [0, 0, 2, 0, 0, 2, 1, 2],
+}
+
+
+def riff(key: str, chords: list[str], bars: int = 4, octave: int = 5,
+         shape: str = "phonk", velocity: int = 105, accent_every: int = 4) -> dict:
+    """A repeating 8th-note ostinato over chord tones (phonk cowbell, arps).
+
+    Each bar follows its chord; the same shape repeats so the hook sticks.
+    """
+    k = Key.parse(key)
+    chord_objs = [parse_chord(c, k) for c in chords]
+    steps = RIFF_SHAPES.get(shape)
+    if steps is None:
+        raise TheoryError(f"unknown riff shape '{shape}'. Known: {', '.join(RIFF_SHAPES)}")
+    notes = []
+    for bar in range(bars):
+        ch = chord_objs[bar % len(chord_objs)]
+        base = 12 * (octave + 1) + ch.root
+        ladder = sorted({base + iv for iv in ch.intervals[:3]})
+        ladder += [ladder[0] + 12]  # top of the ladder: root an octave up
+        for i, pos in enumerate(steps):
+            notes.append({"pitch": ladder[min(pos, len(ladder) - 1)],
+                          "start": bar * 4 + i * 0.5, "length": 0.4,
+                          "velocity": velocity if i % accent_every == 0 else velocity - 20})
+    return {"notes": notes, "length_beats": bars * 4}
 
 
 def humanize_notes(notes: list[dict], amount: float = 0.3, seed: int | None = None) -> list[dict]:

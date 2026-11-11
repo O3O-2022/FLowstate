@@ -26,6 +26,8 @@ class Genre:
     melody_density: float
     swing: float = 0.0
     progressions: dict[str, list[list[str]]] = field(default_factory=dict)
+    melody_style: str = "phrase"  # "phrase" (sung line) or "riff" (repeating ostinato)
+    default_mood: str = ""
 
 
 MINOR = {
@@ -51,10 +53,15 @@ GENRES = {
     "reggaeton": Genre("reggaeton", "trap", (88, 98), "reggaeton", "root", 2, "reggaeton", 0.4),
     "pop": Genre("pop", "basic with limiter", (96, 116), "four_on_floor", "root_fifth", 2, "quarter", 0.5),
     "rock": Genre("rock", "rock", (110, 140), "rock", "octave", 2, "pulse8", 0.45),
+    # drift phonk: cowbell riff over long 808s, hard drums
+    "phonk": Genre("phonk", "trap", (126, 140), "phonk", "808", 1, "whole", 0.7,
+                   melody_style="riff", default_mood="dark"),
 }
 ALIASES = {"lo-fi": "lofi", "로파이": "lofi", "트랩": "trap", "힙합": "hiphop", "하우스": "house",
            "edm": "edm", "드럼앤베이스": "dnb", "drum and bass": "dnb", "팝": "pop", "록": "rock",
-           "락": "rock", "칠아웃": "chillout", "레게톤": "reggaeton", "boom bap": "hiphop"}
+           "락": "rock", "칠아웃": "chillout", "레게톤": "reggaeton", "boom bap": "hiphop",
+           "퐁크": "phonk", "폰크": "phonk", "드리프트 퐁크": "phonk", "drift phonk": "phonk",
+           "drift": "phonk"}
 MOOD_ALIASES = {"슬픈": "sad", "우울": "sad", "어두운": "dark", "다크": "dark", "잔잔": "chill",
                 "편안": "chill", "웅장": "epic", "신나는": "happy", "밝은": "happy", "행복": "happy",
                 "몽환": "dreamy", "희망": "uplifting", "calm": "chill", "relaxed": "chill",
@@ -69,8 +76,11 @@ SECTION_SHAPES = {
     "bridge": (4, {"chords", "melody"}, 0.6),
     "drop": (8, {"drums", "bass", "chords", "melody"}, 1.0),
     "outro": (4, {"chords", "melody"}, 0.5),
+    "hook": (4, {"chords", "melody"}, 0.6),  # intro that already plays the hook
 }
+SECTION_LABELS = {"pre": "Pre-chorus", "hook": "Intro"}
 STRUCTURES = {
+    "clip": ["hook", "drop", "outro"],  # 16 bars: short clips (~30 s)
     "short": ["intro", "verse", "chorus", "outro"],
     "standard": ["intro", "verse", "chorus", "verse", "chorus", "outro"],
     "full": ["intro", "verse", "pre", "chorus", "verse", "pre", "chorus", "bridge", "chorus", "outro"],
@@ -88,6 +98,8 @@ def resolve_genre(name: str) -> Genre:
 
 
 def resolve_mood(mood: str | None, genre: Genre) -> str:
+    if not mood and genre.default_mood:
+        return genre.default_mood
     if not mood:
         return {"trap": "dark", "lofi": "chill", "chillout": "chill", "house": "happy",
                 "edm": "uplifting", "pop": "happy", "dnb": "dark", "rock": "epic",
@@ -117,17 +129,49 @@ class SongPlan:
     def summary(self) -> dict:
         return {"genre": self.genre, "mood": self.mood, "key": self.key, "bpm": self.bpm,
                 "progression": self.progression, "length_bars": int(self.length_beats // 4),
+                "duration_seconds": round(self.length_beats * 60 / self.bpm, 1),
                 "sections": [{"name": s["name"], "bar": int(s["start"] // 4) + 1,
                               "bars": s["bars"], "parts": sorted(s["parts"])}
                              for s in self.sections],
                 "note_counts": {k: len(v) for k, v in self.parts.items()}}
 
 
+def structure_bars(structure: str) -> int:
+    return sum(SECTION_SHAPES[s][0] for s in STRUCTURES[structure])
+
+
+def fit_length(seconds: float, genre: Genre, bpm: int | None,
+               structure: str | None) -> tuple[str, int]:
+    """Pick a structure and tempo so the song lasts about `seconds`.
+
+    Prefers the genre's tempo range; among structures that fit, takes the one
+    whose tempo lands closest to the middle of that range.
+    """
+    lo, hi = genre.bpm
+    names = [structure] if structure else list(STRUCTURES)
+    best = None
+    for name in names:
+        beats = structure_bars(name) * 4
+        ideal = beats * 60 / seconds
+        tempo = bpm or round(min(max(ideal, lo), hi))  # stay in the genre's tempo
+        error = abs(beats * 60 / tempo - seconds)
+        score = (round(error, 1), abs(tempo - (lo + hi) / 2))
+        if best is None or score < best[0]:
+            best = (score, name, tempo)
+    if best is None:
+        raise t.TheoryError(f"cannot fit {seconds} s; try another length or tempo")
+    return best[1], int(best[2])
+
+
 def plan_song(genre: str, mood: str | None = None, key: str | None = None,
-              bpm: int | None = None, structure: str = "standard",
-              progression: list[str] | None = None, seed: int | None = None) -> SongPlan:
+              bpm: int | None = None, structure: str | None = None,
+              progression: list[str] | None = None, seed: int | None = None,
+              seconds: float | None = None) -> SongPlan:
     g = resolve_genre(genre)
     m = resolve_mood(mood, g)
+    if seconds:
+        structure, bpm = fit_length(float(seconds), g, bpm, structure)
+    structure = structure or "standard"
     rng = random.Random(seed)
     minor = m in MINOR
     if key is None:
@@ -155,7 +199,7 @@ def plan_song(genre: str, mood: str | None = None, key: str | None = None,
         vel = int(70 + 40 * energy)
 
         if "chords" in active:
-            rhythm = "whole" if name in ("intro", "outro", "bridge") else g.chord_rhythm
+            rhythm = "whole" if name in ("intro", "outro", "bridge", "hook") else g.chord_rhythm
             ch = t.chord_track(prog, key, 1, rhythm, velocity=vel - 10, humanize=0.25,
                                seed=rng.randrange(1 << 30))
             parts["chords"] += _shift(ch["notes"], start)
@@ -169,7 +213,12 @@ def plan_song(genre: str, mood: str | None = None, key: str | None = None,
             parts["drums"] += _shift([{k2: v for k2, v in n.items() if k2 != "instrument"}
                                       for n in d["notes"]], start)
         if "melody" in active:
-            if name in ("chorus", "drop") and chorus_melody is not None:
+            if g.melody_style == "riff":
+                # one ostinato for the whole song (phonk cowbell, arps); the
+                # quiet sections play it softer
+                mel = t.riff(key, prog, bars, 5, "phonk",
+                             velocity=int(80 + 30 * energy))["notes"]
+            elif name in ("chorus", "drop") and chorus_melody is not None:
                 mel = chorus_melody  # the hook comes back the same way
             else:
                 mel = t.melody(key, bars, g.melody_density * (1.2 if energy >= 1 else 0.8),
@@ -181,7 +230,8 @@ def plan_song(genre: str, mood: str | None = None, key: str | None = None,
         if name == "outro":
             parts["chords"] = _fade(parts["chords"], start, start + bars * 4)
         sections.append({"name": name, "start": start, "bars": bars, "parts": active})
-        markers.append({"start": start, "name": name.capitalize()})
+        markers.append({"start": start,
+                        "name": SECTION_LABELS.get(name, name.capitalize())})
         cursor += bars * 4
     return SongPlan(g.name, m, str(k), bpm, progression, sections, parts, markers, cursor)
 
