@@ -679,7 +679,8 @@ def fl_new_song(genre: str = "trap", discard_unsaved: bool = False) -> dict:
         if "unsaved" in str(e):
             raise
     try:
-        songs.open_project(path, discard_unsaved)
+        songs.open_project(path, discard_unsaved, answer_no=lambda: _client.call(
+            "api.call", module="ui", function="no", args=[]))
     except RuntimeError as e:
         raise ToolError(str(e)) from None
     for _ in range(40):

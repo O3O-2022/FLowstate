@@ -15,11 +15,19 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/demo.gif" width="560" alt="FLowstate building a sad lofi song in FL Studio">
+</p>
+
 > "슬픈 로파이 곡 만들어줘"
 >
 > → FL opens a chillout template with drums, sub bass, pads and piano, sets
 > 86 BPM in E minor, and writes a 40-bar song: intro, verse, chorus, verse,
-> chorus, outro.
+> chorus, outro. (Recorded live; the melody starts at the chorus, bar 13.)
+
+<p align="center">
+  <img src="docs/assets/song.png" alt="The song FLowstate wrote: sections and notes per part">
+</p>
 
 ## What it can do
 
@@ -36,11 +44,9 @@ FL Studio를 몰라도, 말로 곡을 만듭니다.
 
 ## How it works
 
-```
-Claude ──MCP──▶ FLowstate server (Python) ──SysEx over loopMIDI──▶ FL Studio MIDI script
-                          │                                             (mixer, channels, plugins…)
-                          └── generated piano roll script + Ctrl+Alt+Y ──▶ FL piano roll (notes)
-```
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="Claude to FLowstate server to FL Studio">
+</p>
 
 FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
 ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
@@ -92,6 +98,12 @@ uv sync --extra dev
 uv run pytest               # 49 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
+
+README visuals are reproducible: `scripts/make_song_figure.py` draws the song
+figure from a real plan, `scripts/record_demo.py` records only FL's window
+while a song is built, `scripts/prepare_demo_frames.py` crops and captions the
+frames, FilmCraft turns them into `demo.gif` / `demo.mp4`, and
+`scripts/optimize_gif.py` merges duplicate frames.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what is next.
 

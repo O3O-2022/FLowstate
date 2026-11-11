@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #14161c; }
+  svg { display: block; font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
+  .box { fill: #1e2129; stroke: #343946; stroke-width: 1.5; }
+  .title { fill: #f2f4f8; font-size: 22px; font-weight: 700; }
+  .sub { fill: #9aa3b2; font-size: 14px; }
+  .chip { fill: #262a34; stroke: #3a4050; }
+  .chiptext { fill: #d5dae3; font-size: 13.5px; }
+  .label { fill: #c9cfda; font-size: 13px; font-weight: 600; }
+  .muted { fill: #7d8697; font-size: 12.5px; }
+  .h { fill: #ffffff; font-size: 30px; font-weight: 800; }
+</style></head>
+<body>
+<svg width="1200" height="640" viewBox="0 0 1200 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b93a3"/>
+    </marker>
+    <linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ff5e3a"/></linearGradient>
+    <linearGradient id="cl" x1="0" x2="1"><stop offset="0" stop-color="#d97757"/><stop offset="1" stop-color="#c15f3c"/></linearGradient>
+    <linearGradient id="fs" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#5b8cff"/></linearGradient>
+  </defs>
+
+  <text x="40" y="58" class="h">How FLowstate works</text>
+  <text x="40" y="86" class="sub">FL Studio's Python sandbox blocks sockets, files, pipes and ctypes, so everything travels over MIDI.</text>
+
+  <!-- Claude -->
+  <rect x="40" y="150" width="210" height="300" rx="16" class="box"/>
+  <rect x="40" y="150" width="210" height="6" rx="3" fill="url(#cl)"/>
+  <text x="62" y="192" class="title">Claude</text>
+  <text x="62" y="216" class="sub">Claude Code / Desktop</text>
+  <rect x="58" y="244" width="174" height="34" rx="8" class="chip"/><text x="72" y="266" class="chiptext">"슬픈 로파이 만들어줘"</text>
+  <rect x="58" y="288" width="174" height="34" rx="8" class="chip"/><text x="72" y="310" class="chiptext">FLowstate skill</text>
+  <rect x="58" y="332" width="174" height="34" rx="8" class="chip"/><text x="72" y="354" class="chiptext">51 fl_* tools</text>
+  <text x="62" y="420" class="muted">You talk. Claude picks</text>
+  <text x="62" y="438" class="muted">the tools.</text>
+
+  <!-- arrow Claude -> server -->
+  <line x1="254" y1="300" x2="326" y2="300" stroke="#8b93a3" stroke-width="2" marker-end="url(#a)"/>
+  <text x="262" y="290" class="label">MCP</text>
+
+  <!-- FLowstate server -->
+  <rect x="330" y="120" width="360" height="360" rx="16" class="box"/>
+  <rect x="330" y="120" width="360" height="6" rx="3" fill="url(#fs)"/>
+  <text x="354" y="162" class="title">FLowstate server</text>
+  <text x="354" y="186" class="sub">Python, runs next to Claude</text>
+  <g>
+    <rect x="350" y="208" width="155" height="56" rx="10" class="chip"/>
+    <text x="364" y="232" class="chiptext" font-weight="600">Song builder</text>
+    <text x="364" y="252" class="muted">genre × mood → song</text>
+    <rect x="515" y="208" width="155" height="56" rx="10" class="chip"/>
+    <text x="529" y="232" class="chiptext" font-weight="600">Theory engine</text>
+    <text x="529" y="252" class="muted">keys, voice leading</text>
+    <rect x="350" y="274" width="155" height="56" rx="10" class="chip"/>
+    <text x="364" y="298" class="chiptext" font-weight="600">SysEx client</text>
+    <text x="364" y="318" class="muted">JSON in 7-bit chunks</text>
+    <rect x="515" y="274" width="155" height="56" rx="10" class="chip"/>
+    <text x="529" y="298" class="chiptext" font-weight="600">Piano roll writer</text>
+    <text x="529" y="318" class="muted">job → generated script</text>
+    <rect x="350" y="340" width="155" height="56" rx="10" class="chip"/>
+    <text x="364" y="364" class="chiptext" font-weight="600">Headphones guard</text>
+    <text x="364" y="384" class="muted">no sound on speakers</text>
+    <rect x="515" y="340" width="155" height="56" rx="10" class="chip"/>
+    <text x="529" y="364" class="chiptext" font-weight="600">Undo + crash guard</text>
+    <text x="529" y="384" class="muted">one undo per batch</text>
+  </g>
+  <text x="354" y="448" class="muted">MIDI export (.mid) · template launcher · mixer meter</text>
+
+  <!-- arrows server -> FL -->
+  <path d="M694 255 C 760 255, 760 220, 830 220" fill="none" stroke="#8b93a3" stroke-width="2" marker-end="url(#a)"/>
+  <text x="704" y="196" class="label">SysEx · loopMIDI</text>
+  <text x="704" y="214" class="muted">~12 ms, both ways</text>
+  <path d="M694 345 C 760 345, 760 390, 830 390" fill="none" stroke="#8b93a3" stroke-width="2" marker-end="url(#a)"/>
+  <text x="704" y="418" class="label">script + Ctrl+Alt+Y</text>
+  <text x="704" y="436" class="muted">notes, chords, drums</text>
+
+  <!-- FL Studio -->
+  <rect x="834" y="120" width="326" height="360" rx="16" class="box"/>
+  <rect x="834" y="120" width="326" height="6" rx="3" fill="url(#fl)"/>
+  <text x="858" y="162" class="title">FL Studio</text>
+  <text x="858" y="186" class="sub">2024 and newer</text>
+  <rect x="854" y="190" width="286" height="96" rx="10" class="chip"/>
+  <text x="870" y="216" class="chiptext" font-weight="600">MIDI script "FLowstate"</text>
+  <text x="870" y="238" class="muted">transport · tempo · channels · steps</text>
+  <text x="870" y="256" class="muted">mixer dB / EQ / routing · plugins</text>
+  <text x="870" y="274" class="muted">patterns · markers · undo · ~400 API calls</text>
+  <rect x="854" y="350" width="286" height="76" rx="10" class="chip"/>
+  <text x="870" y="376" class="chiptext" font-weight="600">Piano roll script "FLowstate"</text>
+  <text x="870" y="398" class="muted">writes notes, slides, markers</text>
+  <text x="870" y="416" class="muted">regenerated for every job</text>
+  <text x="858" y="456" class="muted">+ genre templates: instruments ready</text>
+
+  <!-- footer -->
+  <rect x="40" y="520" width="1120" height="76" rx="14" fill="#1a1d24" stroke="#2c313c"/>
+  <text x="64" y="552" class="label">Setup</text>
+  <text x="64" y="576" class="muted">loopMIDI port + `uv run flowstate-setup --register` → FL scripts, FL MIDI settings, Claude skill and MCP registration in one step.</text>
+</svg>
+</body></html>

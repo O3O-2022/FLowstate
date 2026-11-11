@@ -82,16 +82,24 @@ def _click_button(dialog: int, captions: tuple[str, ...]) -> bool:
     return False
 
 
-def open_project(path: Path, discard_changes: bool, timeout: float = 30.0) -> None:
-    """Open an .flp in the running FL Studio (or start FL with it)."""
+def open_project(path: Path, discard_changes: bool, answer_no=None,
+                 timeout: float = 30.0) -> None:
+    """Open an .flp in the running FL Studio (or start FL with it).
+
+    answer_no() answers FL's "Save changes?" dialog with No (the bridge's
+    ui.no); FL draws its own buttons, so Win32 clicks do not reach them.
+    """
     subprocess.Popen([str(FL_DIR / "FL64.exe"), str(path)])
     end = time.monotonic() + timeout
+    answered = False
     while time.monotonic() < end:
         confirm = _user32.FindWindowW("TMsgForm", "Confirm")
-        if confirm and _user32.IsWindowVisible(confirm):
+        if confirm and _user32.IsWindowVisible(confirm) and not answered:
             # "Save changes to ...?" Only reached when the caller allowed it.
-            if not discard_changes or not _click_button(confirm, ("No",)):
+            if not discard_changes or answer_no is None:
                 raise RuntimeError("FL asks to save the current project")
+            answer_no()
+            answered = True
         title = ctypes.create_unicode_buffer(256)
         main = _user32.FindWindowW("TFruityLoopsMainForm", None)
         _user32.GetWindowTextW(main, title, 256)
