@@ -1,0 +1,1616 @@
+{
+ "transport": [
+  {
+   "name": "continuousMove",
+   "doc": "Continuous move"
+  },
+  {
+   "name": "continuousMovePos",
+   "doc": "Continuous move pos"
+  },
+  {
+   "name": "fastForward",
+   "doc": "Fast forward song pos"
+  },
+  {
+   "name": "getHWBeatLEDState",
+   "doc": "get HWBeatLEDState"
+  },
+  {
+   "name": "getLoopMode",
+   "doc": "Get loop mode"
+  },
+  {
+   "name": "getSongLength",
+   "doc": "Get song length"
+  },
+  {
+   "name": "getSongPos",
+   "doc": "Get song position"
+  },
+  {
+   "name": "getSongPosHint",
+   "doc": "Get song position hint"
+  },
+  {
+   "name": "globalTransport",
+   "doc": "Global transport"
+  },
+  {
+   "name": "isPlaying",
+   "doc": "Returns if the program is playing or stopped"
+  },
+  {
+   "name": "isRecording",
+   "doc": "Get recording state"
+  },
+  {
+   "name": "markerJumpJog",
+   "doc": "Jog marker jump"
+  },
+  {
+   "name": "markerSelJog",
+   "doc": "Jog marker selection"
+  },
+  {
+   "name": "record",
+   "doc": "Start recording"
+  },
+  {
+   "name": "rewind",
+   "doc": "Rewind song"
+  },
+  {
+   "name": "setLoopMode",
+   "doc": "Set loop mode"
+  },
+  {
+   "name": "setPlaybackSpeed",
+   "doc": "Set playback speed"
+  },
+  {
+   "name": "setSongPos",
+   "doc": "Set song position"
+  },
+  {
+   "name": "start",
+   "doc": "Start playback"
+  },
+  {
+   "name": "stop",
+   "doc": "Stop playback"
+  }
+ ],
+ "mixer": [
+  {
+   "name": "afterRoutingChanged",
+   "doc": "After routing changed"
+  },
+  {
+   "name": "armTrack",
+   "doc": "Toggle track armed state"
+  },
+  {
+   "name": "automateEvent",
+   "doc": "Automate event"
+  },
+  {
+   "name": "deselectAll",
+   "doc": "Deselect all tracks"
+  },
+  {
+   "name": "enableTrack",
+   "doc": "Toggle track enabled state"
+  },
+  {
+   "name": "enableTrackSlots",
+   "doc": "Toggle track slots enabled state"
+  },
+  {
+   "name": "focusEditor",
+   "doc": "focus mixer editor"
+  },
+  {
+   "name": "getActiveEffectIndex",
+   "doc": "get Active Effect Index"
+  },
+  {
+   "name": "getAutoSmoothEventValue",
+   "doc": "Get event ID value string"
+  },
+  {
+   "name": "getCurrentTempo",
+   "doc": "Get current tempo"
+  },
+  {
+   "name": "getEqBandCount",
+   "doc": "Get eq band count"
+  },
+  {
+   "name": "getEqBandwidth",
+   "doc": "Get eq bandwidth"
+  },
+  {
+   "name": "getEqFrequency",
+   "doc": "Get eq frequency"
+  },
+  {
+   "name": "getEqGain",
+   "doc": "Get eq gain"
+  },
+  {
+   "name": "getEventIDName",
+   "doc": "Get event ID name"
+  },
+  {
+   "name": "getEventIDValueString",
+   "doc": "Get event ID value string"
+  },
+  {
+   "name": "getEventValue",
+   "doc": "Get event value from midi"
+  },
+  {
+   "name": "getLastPeakVol",
+   "doc": "Get last peak vol"
+  },
+  {
+   "name": "getPluginMixLevel",
+   "doc": "Get track plugin mix level"
+  },
+  {
+   "name": "getPluginMuteState",
+   "doc": "Get track plugin mute state"
+  },
+  {
+   "name": "getRecPPS",
+   "doc": "Get Rec pps"
+  },
+  {
+   "name": "getRouteSendActive",
+   "doc": "Get route send state"
+  },
+  {
+   "name": "getRouteToLevel",
+   "doc": "Get route to lebel"
+  },
+  {
+   "name": "getSlotColor",
+   "doc": "Get slot color"
+  },
+  {
+   "name": "getSongStepPos",
+   "doc": "Get song step position"
+  },
+  {
+   "name": "getSongTickPos",
+   "doc": "Get sing tick pos"
+  },
+  {
+   "name": "getTrackColor",
+   "doc": "Get track color"
+  },
+  {
+   "name": "getTrackCount",
+   "doc": "Get track count"
+  },
+  {
+   "name": "getTrackDockSide",
+   "doc": "Get track dock"
+  },
+  {
+   "name": "getTrackInfo",
+   "doc": "Get tracks info"
+  },
+  {
+   "name": "getTrackName",
+   "doc": "Get track name"
+  },
+  {
+   "name": "getTrackPan",
+   "doc": "Get track pan"
+  },
+  {
+   "name": "getTrackPeaks",
+   "doc": "Get track peaks"
+  },
+  {
+   "name": "getTrackPluginId",
+   "doc": "Get track plugin ID"
+  },
+  {
+   "name": "getTrackRecordingFileName",
+   "doc": "Get track recording file name"
+  },
+  {
+   "name": "getTrackStereoSep",
+   "doc": "Get track stereo separation"
+  },
+  {
+   "name": "getTrackVolume",
+   "doc": "Get track volume"
+  },
+  {
+   "name": "isTrackArmed",
+   "doc": "Get track armed state"
+  },
+  {
+   "name": "isTrackAutomationEnabled",
+   "doc": "Get track autotimation state"
+  },
+  {
+   "name": "isTrackEnabled",
+   "doc": "Get track enabled state"
+  },
+  {
+   "name": "isTrackMuteLock",
+   "doc": "Get track mute lock state"
+  },
+  {
+   "name": "isTrackMuted",
+   "doc": "Get track mute state"
+  },
+  {
+   "name": "isTrackPluginValid",
+   "doc": "Get track plugin valid state"
+  },
+  {
+   "name": "isTrackRevPolarity",
+   "doc": "Get track reversed polarity state"
+  },
+  {
+   "name": "isTrackSelected",
+   "doc": "Get track selected state"
+  },
+  {
+   "name": "isTrackSlotsEnabled",
+   "doc": "Get track slots enabled state"
+  },
+  {
+   "name": "isTrackSolo",
+   "doc": "Get track solo state"
+  },
+  {
+   "name": "isTrackSwapChannels",
+   "doc": "Get track swap channels state"
+  },
+  {
+   "name": "linkChannelToTrack",
+   "doc": "Link channel to track"
+  },
+  {
+   "name": "linkTrackToChannel",
+   "doc": "Link track to channel"
+  },
+  {
+   "name": "muteTrack",
+   "doc": "Toggle track mute state"
+  },
+  {
+   "name": "remoteFindEventValue",
+   "doc": "Remote find event value"
+  },
+  {
+   "name": "revTrackPolarity",
+   "doc": "Toggle track reverssed polarity state"
+  },
+  {
+   "name": "selectAll",
+   "doc": "Select all tracks"
+  },
+  {
+   "name": "selectTrack",
+   "doc": "Set track selected state"
+  },
+  {
+   "name": "setActiveTrack",
+   "doc": "Set active track"
+  },
+  {
+   "name": "setCurrentTempo",
+   "doc": "Set current tempo"
+  },
+  {
+   "name": "setEqBandwidth",
+   "doc": "Set eq bandwidth"
+  },
+  {
+   "name": "setEqFrequency",
+   "doc": "Set eq frequency"
+  },
+  {
+   "name": "setEqGain",
+   "doc": "Set eq gain"
+  },
+  {
+   "name": "setPluginMixLevel",
+   "doc": "Set track plugin mix level"
+  },
+  {
+   "name": "setPluginMuteState",
+   "doc": "Set track plugin mute state"
+  },
+  {
+   "name": "setRouteTo",
+   "doc": "Set route to"
+  },
+  {
+   "name": "setRouteToLevel",
+   "doc": "Set route to lebel"
+  },
+  {
+   "name": "setSlotColor",
+   "doc": "Set slot color"
+  },
+  {
+   "name": "setTrackColor",
+   "doc": "Set track color"
+  },
+  {
+   "name": "setTrackName",
+   "doc": "Set track name"
+  },
+  {
+   "name": "setTrackNumber",
+   "doc": "Set track number"
+  },
+  {
+   "name": "setTrackPan",
+   "doc": "Set track pan"
+  },
+  {
+   "name": "setTrackStereoSep",
+   "doc": "Set track setereo separation"
+  },
+  {
+   "name": "setTrackVolume",
+   "doc": "Ser track volume"
+  },
+  {
+   "name": "soloTrack",
+   "doc": "Toggle track solo state"
+  },
+  {
+   "name": "swapTrackChannels",
+   "doc": "Toggle track swap channels state"
+  },
+  {
+   "name": "trackCount",
+   "doc": "Get tracks count"
+  },
+  {
+   "name": "trackNumber",
+   "doc": "Get track number"
+  }
+ ],
+ "channels": [
+  {
+   "name": "channelCount",
+   "doc": "Get channels count"
+  },
+  {
+   "name": "channelNumber",
+   "doc": "Get channel number"
+  },
+  {
+   "name": "closeGraphEditor",
+   "doc": "Close graph editor"
+  },
+  {
+   "name": "deselectAll",
+   "doc": "Deselect all channels"
+  },
+  {
+   "name": "fillEachNSteps",
+   "doc": "Fill every N steps"
+  },
+  {
+   "name": "focusEditor",
+   "doc": "focus channel editor"
+  },
+  {
+   "name": "getActivityLevel",
+   "doc": "Get channel activity level"
+  },
+  {
+   "name": "getChannelColor",
+   "doc": "Get channel color"
+  },
+  {
+   "name": "getChannelIndex",
+   "doc": "Get channel index"
+  },
+  {
+   "name": "getChannelMidiInPort",
+   "doc": "Get channel midi in port"
+  },
+  {
+   "name": "getChannelName",
+   "doc": "Get channel name"
+  },
+  {
+   "name": "getChannelPan",
+   "doc": "Get channel pan"
+  },
+  {
+   "name": "getChannelPitch",
+   "doc": "Get channel pitch"
+  },
+  {
+   "name": "getChannelType",
+   "doc": "get channel type"
+  },
+  {
+   "name": "getChannelVolume",
+   "doc": "Get channel volume"
+  },
+  {
+   "name": "getCurrentStepParam",
+   "doc": "Get current step param"
+  },
+  {
+   "name": "getGridBit",
+   "doc": "Get channel grid bit"
+  },
+  {
+   "name": "getGridBitWithLoop",
+   "doc": "Get grid bit with loop"
+  },
+  {
+   "name": "getRecEventId",
+   "doc": "Get channel rec event id"
+  },
+  {
+   "name": "getStepParam",
+   "doc": "Get step param"
+  },
+  {
+   "name": "getSwing",
+   "doc": "Get swing"
+  },
+  {
+   "name": "getTargetFxTrack",
+   "doc": "Get channel target FX track"
+  },
+  {
+   "name": "incEventValue",
+   "doc": "increase event value"
+  },
+  {
+   "name": "isChannelMuted",
+   "doc": "Get channel mute state"
+  },
+  {
+   "name": "isChannelSelected",
+   "doc": "Get channel selected state"
+  },
+  {
+   "name": "isChannelSolo",
+   "doc": "Get channel solo state"
+  },
+  {
+   "name": "isGraphEditorVisible",
+   "doc": "Returns true if graph editor is visible"
+  },
+  {
+   "name": "isGridBitAssigned",
+   "doc": "Is grid bit assigned"
+  },
+  {
+   "name": "isHighLighted",
+   "doc": "Is higlight rectangle defined"
+  },
+  {
+   "name": "midiNoteOn",
+   "doc": "Set midi note on for channel"
+  },
+  {
+   "name": "muteChannel",
+   "doc": "Toggle channel mute state"
+  },
+  {
+   "name": "processRECEvent",
+   "doc": "Process rec event"
+  },
+  {
+   "name": "quickQuantize",
+   "doc": "Perform quick quantize"
+  },
+  {
+   "name": "rerollLoopStarterLoop",
+   "doc": "Reroll LoopStarter audio loop (use index -1 for all loops)"
+  },
+  {
+   "name": "rerollLoopStarterSample",
+   "doc": "Reroll LoopStarter kit sample (use index -1 for all step channels)"
+  },
+  {
+   "name": "rerollLoopStarterSteps",
+   "doc": "Reroll LoopStarter steps (use index -1 for all step channels)"
+  },
+  {
+   "name": "selectAll",
+   "doc": "Select all channels"
+  },
+  {
+   "name": "selectChannel",
+   "doc": "Set channel selected state"
+  },
+  {
+   "name": "selectOneChannel",
+   "doc": "Select channel exclusively"
+  },
+  {
+   "name": "selectedChannel",
+   "doc": "Get selected channel number"
+  },
+  {
+   "name": "setChannelColor",
+   "doc": "Set channel color"
+  },
+  {
+   "name": "setChannelName",
+   "doc": "Set channel name"
+  },
+  {
+   "name": "setChannelPan",
+   "doc": "Set channel pan"
+  },
+  {
+   "name": "setChannelPitch",
+   "doc": "Set channel pitch"
+  },
+  {
+   "name": "setChannelVolume",
+   "doc": "Set channel volume"
+  },
+  {
+   "name": "setGridBit",
+   "doc": "Set channel grid bit"
+  },
+  {
+   "name": "setStepParameterByIndex",
+   "doc": "Set step parameter by index"
+  },
+  {
+   "name": "setSwing",
+   "doc": "Set swing"
+  },
+  {
+   "name": "setTargetFxTrack",
+   "doc": "Set channel target FX track"
+  },
+  {
+   "name": "showCSForm",
+   "doc": "Show cs form"
+  },
+  {
+   "name": "showEditor",
+   "doc": "focus channel editor"
+  },
+  {
+   "name": "showGraphEditor",
+   "doc": "Show graph editor"
+  },
+  {
+   "name": "soloChannel",
+   "doc": "Toggle channel solo state"
+  },
+  {
+   "name": "updateGraphEditor",
+   "doc": "Update graph editor"
+  }
+ ],
+ "patterns": [
+  {
+   "name": "burnLoop",
+   "doc": "Burn loop"
+  },
+  {
+   "name": "clearPattern",
+   "doc": "Clear pattern"
+  },
+  {
+   "name": "clonePattern",
+   "doc": "Clone pattern"
+  },
+  {
+   "name": "deselectAll",
+   "doc": "Deselect all patterns"
+  },
+  {
+   "name": "duplicatePatternData",
+   "doc": "Duplicate pattern data"
+  },
+  {
+   "name": "ensureValidNoteRecord",
+   "doc": "Ensure Valid Note Record"
+  },
+  {
+   "name": "findFirstNextEmptyPat",
+   "doc": "Find first next empty pattern"
+  },
+  {
+   "name": "getActivePatternGroup",
+   "doc": "Get active pattern group"
+  },
+  {
+   "name": "getBlockSetStatus",
+   "doc": "Get block set status"
+  },
+  {
+   "name": "getChannelLoopStyle",
+   "doc": "Get channel loop style"
+  },
+  {
+   "name": "getPatternColor",
+   "doc": "Get pattern color"
+  },
+  {
+   "name": "getPatternGroupCount",
+   "doc": "Get pattern group count"
+  },
+  {
+   "name": "getPatternGroupName",
+   "doc": "Get pattern group name"
+  },
+  {
+   "name": "getPatternLength",
+   "doc": "Get pattern length"
+  },
+  {
+   "name": "getPatternName",
+   "doc": "Get pattern name"
+  },
+  {
+   "name": "getPatternsInGroup",
+   "doc": "Get patterns in group"
+  },
+  {
+   "name": "incrementPatternLength",
+   "doc": "Increment pattern length"
+  },
+  {
+   "name": "isPatternDefault",
+   "doc": "Get pattern default state"
+  },
+  {
+   "name": "isPatternSelected",
+   "doc": "Get pattern selected state"
+  },
+  {
+   "name": "jumpToPattern",
+   "doc": "Jump to pattern"
+  },
+  {
+   "name": "movePattern",
+   "doc": "Move pattern"
+  },
+  {
+   "name": "patternCount",
+   "doc": "Get patterns count"
+  },
+  {
+   "name": "patternMax",
+   "doc": "Get max pattern id"
+  },
+  {
+   "name": "patternNumber",
+   "doc": "Get current pattern number"
+  },
+  {
+   "name": "selectAll",
+   "doc": "Select all patterns"
+  },
+  {
+   "name": "selectPattern",
+   "doc": "Select pattern"
+  },
+  {
+   "name": "setChannelLoop",
+   "doc": "Set channel loop"
+  },
+  {
+   "name": "setLoopStarterRootNote",
+   "doc": "Set the root note of Loopstarter, when its enabled"
+  },
+  {
+   "name": "setPatternColor",
+   "doc": "Set pattern color"
+  },
+  {
+   "name": "setPatternLength",
+   "doc": "Set pattern length"
+  },
+  {
+   "name": "setPatternName",
+   "doc": "Set pattern name"
+  }
+ ],
+ "playlist": [
+  {
+   "name": "deselectAll",
+   "doc": "Deselect all tracks"
+  },
+  {
+   "name": "getDisplayZone",
+   "doc": "Get display zone number"
+  },
+  {
+   "name": "getLiveBlockColor",
+   "doc": "Get live block color"
+  },
+  {
+   "name": "getLiveBlockStatus",
+   "doc": "Get live block status"
+  },
+  {
+   "name": "getLiveLoopMode",
+   "doc": "Get live loop mode"
+  },
+  {
+   "name": "getLivePosSnap",
+   "doc": "Get live pos snap"
+  },
+  {
+   "name": "getLiveStatus",
+   "doc": "Get live status"
+  },
+  {
+   "name": "getLiveTrigSnap",
+   "doc": "Get live trig snap"
+  },
+  {
+   "name": "getLiveTriggerMode",
+   "doc": "Get live trigger mode"
+  },
+  {
+   "name": "getPerformanceModeState",
+   "doc": "Get performance mode state"
+  },
+  {
+   "name": "getSongStartTickPos",
+   "doc": "Get song start tick position"
+  },
+  {
+   "name": "getTrackActivityLevel",
+   "doc": "Get track activity level"
+  },
+  {
+   "name": "getTrackActivityLevelVis",
+   "doc": "Get track visual activity level"
+  },
+  {
+   "name": "getTrackColor",
+   "doc": "Get track color"
+  },
+  {
+   "name": "getTrackName",
+   "doc": "Get track name"
+  },
+  {
+   "name": "getVisTimeBar",
+   "doc": "Get time bar"
+  },
+  {
+   "name": "getVisTimeStep",
+   "doc": "Get time step"
+  },
+  {
+   "name": "getVisTimeTick",
+   "doc": "Get time tick"
+  },
+  {
+   "name": "incLiveLoopMode",
+   "doc": "Increase live loop mode"
+  },
+  {
+   "name": "incLivePosSnap",
+   "doc": "Increase live pos snap"
+  },
+  {
+   "name": "incLiveTrigMode",
+   "doc": "Increase live trig mode"
+  },
+  {
+   "name": "incLiveTrigSnap",
+   "doc": "Increase live trig snap"
+  },
+  {
+   "name": "isTrackMuteLock",
+   "doc": "Get track mute lock state"
+  },
+  {
+   "name": "isTrackMuted",
+   "doc": "Get track mute state"
+  },
+  {
+   "name": "isTrackSelected",
+   "doc": "Get track selected state"
+  },
+  {
+   "name": "isTrackSolo",
+   "doc": "Get track solo state"
+  },
+  {
+   "name": "liveBlockNumToTime",
+   "doc": "Live block number to time"
+  },
+  {
+   "name": "liveDisplayZone",
+   "doc": "Live display zone"
+  },
+  {
+   "name": "liveTimeToBlockNum",
+   "doc": "Live time to block number"
+  },
+  {
+   "name": "lockDisplayZone",
+   "doc": "Lock display zone"
+  },
+  {
+   "name": "muteTrack",
+   "doc": "Toggle track mute state"
+  },
+  {
+   "name": "muteTrackLock",
+   "doc": "Toggle track mute lock state"
+  },
+  {
+   "name": "refreshLiveClips",
+   "doc": "Refresh live clips"
+  },
+  {
+   "name": "scrollTo",
+   "doc": "Scroll to"
+  },
+  {
+   "name": "selectAll",
+   "doc": "Select all tracks"
+  },
+  {
+   "name": "selectTool",
+   "doc": "Select playlist tool"
+  },
+  {
+   "name": "selectTrack",
+   "doc": "Set track selected state"
+  },
+  {
+   "name": "setTrackColor",
+   "doc": "Set track color"
+  },
+  {
+   "name": "setTrackName",
+   "doc": "Set track name"
+  },
+  {
+   "name": "soloTrack",
+   "doc": "Toggle track solo state"
+  },
+  {
+   "name": "trackCount",
+   "doc": "Get track count"
+  },
+  {
+   "name": "triggerLiveClip",
+   "doc": "Trigger live clips"
+  }
+ ],
+ "arrangement": [
+  {
+   "name": "addAutoTimeMarker",
+   "doc": "Add audio time marker"
+  },
+  {
+   "name": "currentTime",
+   "doc": "Current time"
+  },
+  {
+   "name": "currentTimeHint",
+   "doc": "Current time hint"
+  },
+  {
+   "name": "getMarkerName",
+   "doc": "Get marker name"
+  },
+  {
+   "name": "jumpToMarker",
+   "doc": "Jump to arrangement marker"
+  },
+  {
+   "name": "liveSelection",
+   "doc": "Live selection"
+  },
+  {
+   "name": "liveSelectionStart",
+   "doc": "Live selection start"
+  },
+  {
+   "name": "selectionClear",
+   "doc": "Clear selection"
+  },
+  {
+   "name": "selectionEnd",
+   "doc": "Selection end"
+  },
+  {
+   "name": "selectionIsActive",
+   "doc": "Selection active"
+  },
+  {
+   "name": "selectionSet",
+   "doc": "Set selection start"
+  },
+  {
+   "name": "selectionStart",
+   "doc": "Selection start"
+  }
+ ],
+ "plugins": [
+  {
+   "name": "getColor",
+   "doc": "Get plugin color"
+  },
+  {
+   "name": "getName",
+   "doc": "Get plugin name"
+  },
+  {
+   "name": "getPadInfo",
+   "doc": "Get plugin pad info"
+  },
+  {
+   "name": "getParamCount",
+   "doc": "Get plugin parameter count"
+  },
+  {
+   "name": "getParamName",
+   "doc": "Get plugin parameter name"
+  },
+  {
+   "name": "getParamValue",
+   "doc": "Get plugin parameter value"
+  },
+  {
+   "name": "getParamValueString",
+   "doc": "Get plugin parameter value string"
+  },
+  {
+   "name": "getPluginName",
+   "doc": "Get plugin name"
+  },
+  {
+   "name": "getPresetCount",
+   "doc": "Get preset count"
+  },
+  {
+   "name": "isValid",
+   "doc": "Get plugin validity"
+  },
+  {
+   "name": "nextPreset",
+   "doc": "Select next plugin preset"
+  },
+  {
+   "name": "prevPreset",
+   "doc": "Select previous plugin preset"
+  },
+  {
+   "name": "setParamValue",
+   "doc": "Set plugin parameter value"
+  }
+ ],
+ "ui": [
+  {
+   "name": "closeActivePopupMenu",
+   "doc": "Close active popup menu"
+  },
+  {
+   "name": "closeAllMenu",
+   "doc": "Close all menu"
+  },
+  {
+   "name": "copy",
+   "doc": "Copy"
+  },
+  {
+   "name": "crDisplayRect",
+   "doc": "Display selection rectangle in channel rack"
+  },
+  {
+   "name": "cut",
+   "doc": "Cut"
+  },
+  {
+   "name": "delete",
+   "doc": "Delete"
+  },
+  {
+   "name": "down",
+   "doc": "Down keyboard key"
+  },
+  {
+   "name": "enter",
+   "doc": "Enter"
+  },
+  {
+   "name": "escape",
+   "doc": "Escape"
+  },
+  {
+   "name": "getFocused",
+   "doc": "Get form focus state"
+  },
+  {
+   "name": "getFocusedFormCaption",
+   "doc": "Get focused form caption"
+  },
+  {
+   "name": "getFocusedFormID",
+   "doc": "Get focused form ID"
+  },
+  {
+   "name": "getFocusedNodeCaption",
+   "doc": "Get focused node caption"
+  },
+  {
+   "name": "getFocusedNodeFileType",
+   "doc": "Get focused node file type"
+  },
+  {
+   "name": "getFocusedPluginName",
+   "doc": "Get focused plugin name"
+  },
+  {
+   "name": "getHintMsg",
+   "doc": "Get FL Studio hint"
+  },
+  {
+   "name": "getHintValue",
+   "doc": "Get hint value"
+  },
+  {
+   "name": "getProgTitle",
+   "doc": "Get FL Studio title"
+  },
+  {
+   "name": "getSnapMode",
+   "doc": "Get snap mode"
+  },
+  {
+   "name": "getStepEditMode",
+   "doc": "Get step edit mode"
+  },
+  {
+   "name": "getTimeDispMin",
+   "doc": "Is time time display set to minutes"
+  },
+  {
+   "name": "getVersion",
+   "doc": "Get FL Studio version as string"
+  },
+  {
+   "name": "getVisible",
+   "doc": "Get form visible state"
+  },
+  {
+   "name": "hideWindow",
+   "doc": "Hide window"
+  },
+  {
+   "name": "horZoom",
+   "doc": "Horizontal zoom"
+  },
+  {
+   "name": "insert",
+   "doc": "Insert"
+  },
+  {
+   "name": "isBrowserAutoHide",
+   "doc": "Get browser auto hide state"
+  },
+  {
+   "name": "isClosing",
+   "doc": "Get closing state"
+  },
+  {
+   "name": "isInPopupMenu",
+   "doc": "Is in popup menu"
+  },
+  {
+   "name": "isLoopRecEnabled",
+   "doc": "Is loop recording enabled"
+  },
+  {
+   "name": "isMetronomeEnabled",
+   "doc": "Is metronome enabled"
+  },
+  {
+   "name": "isPrecountEnabled",
+   "doc": "Is precount enabled"
+  },
+  {
+   "name": "isStartOnInputEnabled",
+   "doc": "Is start on input enabled"
+  },
+  {
+   "name": "jog",
+   "doc": "Generic jog (can be used to select stuff)"
+  },
+  {
+   "name": "jog2",
+   "doc": "Alternate generic jog (can be used to relocate stuff)"
+  },
+  {
+   "name": "launchAudioEditor",
+   "doc": "Launch audio editor"
+  },
+  {
+   "name": "left",
+   "doc": "Left keyboard key"
+  },
+  {
+   "name": "miDisplayDockRect",
+   "doc": "Display selection rectangle in mixer dock"
+  },
+  {
+   "name": "miDisplayRect",
+   "doc": "Display selection rectangle in mixer"
+  },
+  {
+   "name": "moveJog",
+   "doc": "Used to relocate items"
+  },
+  {
+   "name": "navigateBrowser",
+   "doc": "Navigate browser"
+  },
+  {
+   "name": "navigateBrowserMenu",
+   "doc": "Navigate browser menu"
+  },
+  {
+   "name": "navigateBrowserTabs",
+   "doc": "Navigate browser tabs"
+  },
+  {
+   "name": "next",
+   "doc": ""
+  },
+  {
+   "name": "nextWindow",
+   "doc": "Next window"
+  },
+  {
+   "name": "no",
+   "doc": "No"
+  },
+  {
+   "name": "openEventEditor",
+   "doc": "Open event editor"
+  },
+  {
+   "name": "paste",
+   "doc": "Paste"
+  },
+  {
+   "name": "previewBrowserMenuItem",
+   "doc": "Preview browser menu item"
+  },
+  {
+   "name": "previous",
+   "doc": ""
+  },
+  {
+   "name": "right",
+   "doc": "Right keyboard key"
+  },
+  {
+   "name": "scrollWindow",
+   "doc": "Scroll window"
+  },
+  {
+   "name": "selectBrowserMenuItem",
+   "doc": "Select browser menu item"
+  },
+  {
+   "name": "selectWindow",
+   "doc": "Select window"
+  },
+  {
+   "name": "setBrowserAutoHide",
+   "doc": "Set browser auto hide state"
+  },
+  {
+   "name": "setFocused",
+   "doc": "Set form focus state"
+  },
+  {
+   "name": "setHintMsg",
+   "doc": "Set FL Studio hint"
+  },
+  {
+   "name": "setSnapMode",
+   "doc": "Set snap mode"
+  },
+  {
+   "name": "setStepEditMode",
+   "doc": "Set step edit mode"
+  },
+  {
+   "name": "setTimeDispMin",
+   "doc": "Is time time display set to minutes"
+  },
+  {
+   "name": "showNotification",
+   "doc": "Show FL Studio notification"
+  },
+  {
+   "name": "showPicker",
+   "doc": "Show picker panel"
+  },
+  {
+   "name": "showWindow",
+   "doc": "Show window"
+  },
+  {
+   "name": "snapMode",
+   "doc": "Toggle snap mode"
+  },
+  {
+   "name": "snapOnOff",
+   "doc": "Snap on/off"
+  },
+  {
+   "name": "strip",
+   "doc": "Touch-sensitive jog strip (left .. center .. right)"
+  },
+  {
+   "name": "stripHold",
+   "doc": "to do"
+  },
+  {
+   "name": "stripJog",
+   "doc": "Touch-sensitive jog in jog mode"
+  },
+  {
+   "name": "toggleBrowserNode",
+   "doc": "Toggle browser node"
+  },
+  {
+   "name": "up",
+   "doc": "Up keyboard key"
+  },
+  {
+   "name": "verZoom",
+   "doc": "Vertical zoom"
+  },
+  {
+   "name": "yes",
+   "doc": "Yes"
+  }
+ ],
+ "general": [
+  {
+   "name": "clearLog",
+   "doc": "Clear log"
+  },
+  {
+   "name": "dumpScoreLog",
+   "doc": "Dump score log"
+  },
+  {
+   "name": "getChangedFlag",
+   "doc": "Get changed flag"
+  },
+  {
+   "name": "getPrecount",
+   "doc": "Get precounr"
+  },
+  {
+   "name": "getProjectAuthor",
+   "doc": "Get project author"
+  },
+  {
+   "name": "getProjectGenre",
+   "doc": "Get project genre"
+  },
+  {
+   "name": "getProjectTitle",
+   "doc": "Get project title"
+  },
+  {
+   "name": "getRecPPB",
+   "doc": "Get rec ppb"
+  },
+  {
+   "name": "getRecPPQ",
+   "doc": "Get rec ppq"
+  },
+  {
+   "name": "getUndoHistoryCount",
+   "doc": "Get undo history count"
+  },
+  {
+   "name": "getUndoHistoryLast",
+   "doc": "Get undo history last"
+  },
+  {
+   "name": "getUndoHistoryPos",
+   "doc": "Get undo history position"
+  },
+  {
+   "name": "getUndoLevelHint",
+   "doc": "Get undo level"
+  },
+  {
+   "name": "getUseMetronome",
+   "doc": "Get use metronome"
+  },
+  {
+   "name": "getVersion",
+   "doc": "Get Midi scripting version"
+  },
+  {
+   "name": "processRECEvent",
+   "doc": "Process rec event"
+  },
+  {
+   "name": "restoreUndo",
+   "doc": "Restore undo"
+  },
+  {
+   "name": "restoreUndoLevel",
+   "doc": "Restore undo by level"
+  },
+  {
+   "name": "safeToEdit",
+   "doc": "Safe to edit stuff"
+  },
+  {
+   "name": "saveUndo",
+   "doc": "Save undo"
+  },
+  {
+   "name": "setDenominator",
+   "doc": "Set denominator"
+  },
+  {
+   "name": "setNumerator",
+   "doc": "Set numerator"
+  },
+  {
+   "name": "setRecPPQ",
+   "doc": "Set rec ppq"
+  },
+  {
+   "name": "setUndoHistoryCount",
+   "doc": "Set undo history count"
+  },
+  {
+   "name": "setUndoHistoryLast",
+   "doc": "Set undo history last"
+  },
+  {
+   "name": "setUndoHistoryPos",
+   "doc": "Set undo history position"
+  },
+  {
+   "name": "undo",
+   "doc": "Undo/redo last, or move down in undo history"
+  },
+  {
+   "name": "undoDown",
+   "doc": "Move down in undo history"
+  },
+  {
+   "name": "undoUp",
+   "doc": "Move up in undo history"
+  },
+  {
+   "name": "undoUpDown",
+   "doc": "Move up and down in undo history"
+  }
+ ],
+ "device": [
+  {
+   "name": "baseTrackSelect",
+   "doc": "Base track select"
+  },
+  {
+   "name": "createRefreshThread",
+   "doc": "Create refresh thread"
+  },
+  {
+   "name": "destroyRefreshThread",
+   "doc": "Destroy refresh thread"
+  },
+  {
+   "name": "directFeedback",
+   "doc": "Send out generic midi message"
+  },
+  {
+   "name": "dispatch",
+   "doc": "Dispatch midi message"
+  },
+  {
+   "name": "dispatchGetReceiverPortNumber",
+   "doc": "Get receiver port number"
+  },
+  {
+   "name": "dispatchReceiverCount",
+   "doc": "Get dispatch midi message receiver count"
+  },
+  {
+   "name": "findEventID",
+   "doc": "Find event id"
+  },
+  {
+   "name": "flrMidiCC",
+   "doc": "send a midi cc value via FL Studio Remote scripting"
+  },
+  {
+   "name": "flrMidiNote",
+   "doc": "send a midi note via FL Studio Remote scripting"
+  },
+  {
+   "name": "forwardMIDICC",
+   "doc": "Send  generic midi message to active plugin"
+  },
+  {
+   "name": "fullRefresh",
+   "doc": "Perform full refresh"
+  },
+  {
+   "name": "getDeviceID",
+   "doc": "Get device hardware id"
+  },
+  {
+   "name": "getIdleElapsed",
+   "doc": "Get idle elapsed"
+  },
+  {
+   "name": "getLinkedChannel",
+   "doc": "Get channel value of linked control back or -1 if not linked"
+  },
+  {
+   "name": "getLinkedInfo",
+   "doc": "Get linked control info back or -1 if not linked"
+  },
+  {
+   "name": "getLinkedParamName",
+   "doc": "Get string value of linked control back or error if not linked"
+  },
+  {
+   "name": "getLinkedValue",
+   "doc": "Get normalized value of linked control back or -1 if not linked"
+  },
+  {
+   "name": "getLinkedValueString",
+   "doc": "Get string value of linked control back or error if not linked"
+  },
+  {
+   "name": "getMasterSync",
+   "doc": "Get device master sync"
+  },
+  {
+   "name": "getName",
+   "doc": "Get device name"
+  },
+  {
+   "name": "getPortNumber",
+   "doc": "Is device assigned"
+  },
+  {
+   "name": "hardwareRefreshMixerTrack",
+   "doc": "Hardware refresh mixer track"
+  },
+  {
+   "name": "isAssigned",
+   "doc": "Is device assigned"
+  },
+  {
+   "name": "isDoubleClick",
+   "doc": "Double-clicking handling for MIDI"
+  },
+  {
+   "name": "isMidiOutAssigned",
+   "doc": "Is device midi out assigned"
+  },
+  {
+   "name": "linkToLastTweaked",
+   "doc": "Link controller control to last tweked parameter"
+  },
+  {
+   "name": "midiOutMsg",
+   "doc": "Send out midi message"
+  },
+  {
+   "name": "midiOutNewMsg",
+   "doc": "Send out new midi message"
+  },
+  {
+   "name": "midiOutSysex",
+   "doc": "Send midi out sysex"
+  },
+  {
+   "name": "processMIDICC",
+   "doc": "Send out generic midi message"
+  },
+  {
+   "name": "releaseCC",
+   "doc": "allow a midi cc to be controlled by automation again"
+  },
+  {
+   "name": "repeatMidiEvent",
+   "doc": "Repeat midi event"
+  },
+  {
+   "name": "sendMsgGeneric",
+   "doc": "Send out generic midi message"
+  },
+  {
+   "name": "setHasMeters",
+   "doc": "Set has meters"
+  },
+  {
+   "name": "setMasterSync",
+   "doc": "Set device master sync"
+  },
+  {
+   "name": "stopRepeatMidiEvent",
+   "doc": "stop repeat midi event"
+  }
+ ],
+ "launchMapPages": [
+  {
+   "name": "checkMapForHiddenItem",
+   "doc": "Check for launchpad hidden item"
+  },
+  {
+   "name": "createOverlayMap",
+   "doc": "Create overlay map"
+  },
+  {
+   "name": "getMapCount",
+   "doc": "Get launchmap items length"
+  },
+  {
+   "name": "getMapItemAftertouch",
+   "doc": "Get launchmap item aftertouch"
+  },
+  {
+   "name": "getMapItemChannel",
+   "doc": "Get launchmap item destination channel"
+  },
+  {
+   "name": "getMapItemColor",
+   "doc": "Get launchmap item color"
+  },
+  {
+   "name": "init",
+   "doc": "Init launchmap pages"
+  },
+  {
+   "name": "length",
+   "doc": "Get launchmap pages length"
+  },
+  {
+   "name": "processMapItem",
+   "doc": "Process map item"
+  },
+  {
+   "name": "releaseMapItem",
+   "doc": "Release map item"
+  },
+  {
+   "name": "setMapItemTarget",
+   "doc": "Set map item destination target"
+  },
+  {
+   "name": "updateMap",
+   "doc": "Update launchmap page"
+  }
+ ]
+}
