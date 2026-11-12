@@ -8,8 +8,8 @@ from typing import Any, Literal
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from . import (__version__, arrange, audio_guard, instruments, midifile, pianoroll, songs,
-               theory, winkeys)
+from . import (__version__, arrange, audio_guard, instruments, midifile, mixdoctor,
+               pianoroll, songs, theory, winkeys)
 from .client import FLBridgeError, FLClient
 
 mcp = MCPServer(
@@ -22,8 +22,10 @@ mcp = MCPServer(
         "Volumes are FL's normalized 0..1 values (mixer: 0.8 = 0 dB, "
         "channel: 0.78 = default). Pan is -1 (left) .. 1 (right). "
         "Prefer dB tools (fl_mixer_set_volume_db, fl_mixer_eq) over raw values. "
-        "Group related edits with fl_batch so they form one undo step, and "
-        "measure with fl_mixer_meter before and after mix changes. "
+        "Group related edits with fl_batch (one round trip). FL's own undo "
+        "history does not record changes made through scripting; mix fixes "
+        "from fl_mix_fix can be reverted with fl_mix_undo. To check a mix, "
+        "use fl_mix_doctor. "
         "For anything without a dedicated tool, use fl_api_list and fl_api_call "
         "(plugin calls are checked first, because FL crashes on empty slots)."
     ),
@@ -190,7 +192,10 @@ def fl_api_call(module: str, function: str, args: list | None = None) -> Any:
 @mcp.tool()
 def fl_batch(ops: list[dict], undo_name: str | None = None,
              stop_on_error: bool = True) -> list:
-    """Run many bridge operations in one round trip, as one undo step.
+    """Run many bridge operations in one round trip.
+
+    Note: FL's undo history does not record changes made through scripting,
+    so fl_undo cannot be relied on to revert them.
 
     ops: [{"method": "mixer.set", "params": {"index": 1, "pan": -0.2}}, ...].
     Methods are the bridge names behind the other tools (e.g. tempo.set,
@@ -204,7 +209,11 @@ def fl_batch(ops: list[dict], undo_name: str | None = None,
 @mcp.tool()
 def fl_undo(action: Literal["undo", "redo", "status", "checkpoint"] = "undo",
             steps: int = 1, name: str | None = None) -> dict:
-    """Undo/redo in FL Studio's history, read it, or save a named checkpoint."""
+    """Undo/redo in FL Studio's own history, read it, or save a checkpoint.
+
+    FL records edits made in its UI, but not mixer or plugin changes made
+    through scripting (verified on FL 2026): use fl_mix_undo for mix fixes.
+    """
     if action == "status":
         return _call("undo.status")
     if action == "checkpoint":
@@ -934,6 +943,99 @@ def fl_make_song(genre: str, mood: str | None = None, key: str | None = None,
                          "Then refine: fl_mixer_*, fl_plugin_*, or regenerate a "
                          "part with fl_compose_* using the same key and progression.")})
     return out
+
+
+# ------------------------------------------------------------ mix doctor
+_last_findings: dict[str, mixdoctor.Finding] = {}
+
+
+@mcp.tool()
+def fl_mix_doctor(measure: bool = True, seconds: float = 6.0) -> dict:
+    """Check the mix for common problems and propose fixes (nothing changes).
+
+    Looks at every mixer track in use: clipping and headroom, tracks far too
+    loud or quiet, kick/bass off-center, missing low cut on parts that don't
+    need bass, EQ boosts fighting each other, forgotten solo, no limiter on
+    the master, channels without their own mixer track. measure=True plays
+    the song for `seconds` to read peak levels (headphones-only mode applies;
+    ask the user first). Show the findings, then apply the ones the user
+    approves with fl_mix_fix(ids). For loudness (LUFS) and true peak of an
+    exported file, use the earshot tools if available.
+    """
+    channels = _call("channels.list")
+    all_tracks = _call("mixer.list", include_unnamed=True)
+    used = {0} | {c.get("mixer_track", 0) for c in channels}
+    named = {t["index"] for t in all_tracks
+             if t["index"] > 0 and not t["name"].startswith("Insert ") and t["name"].strip()}
+    wanted = sorted(used | named)[:48]
+    res = _call("batch", ops=[{"method": "mixer.detail", "params": {"index": i}}
+                              for i in wanted], stop_on_error=False)
+    tracks = [r["result"] for r in res if "result" in r]
+    peaks, measured = None, {"measured": False}
+    if measure:
+        try:
+            m = fl_mixer_meter(seconds=seconds, tracks=wanted)
+            peaks = {t["track"]: t["peak_db"] for t in m["tracks"]}
+            peaks.setdefault(0, -200.0)
+            measured = {"measured": True, "seconds": m["seconds"],
+                        "silent": not any(p > -60 for p in peaks.values())}
+        except ToolError as e:
+            measured = {"measured": False, "reason": str(e)}
+    findings = mixdoctor.diagnose(tracks, channels, peaks)
+    _last_findings.clear()
+    _last_findings.update({f.id: f for f in findings})
+    counts = {s: sum(f.severity == s for f in findings) for s in ("critical", "warning", "info")}
+    return {"tracks_checked": len(tracks), "level_check": measured, "summary": counts,
+            "findings": [f.public() for f in findings],
+            "next": ("Explain the findings in plain words, ask which to fix, then call "
+                     "fl_mix_fix with their ids; fl_mix_undo reverts them.")}
+
+
+@mcp.tool()
+def fl_mix_fix(ids: list[str]) -> dict:
+    """Apply fixes from the last fl_mix_doctor run (by finding id) and report
+    the changed tracks. The previous values are saved so fl_mix_undo can put
+    them back. Only call after the user agrees."""
+    if not _last_findings:
+        raise ToolError("Run fl_mix_doctor first.")
+    unknown = [i for i in ids if i not in _last_findings]
+    if unknown:
+        raise ToolError(f"Unknown finding ids: {', '.join(unknown)}")
+    chosen = [_last_findings[i] for i in ids]
+    advice = [f.id for f in chosen if not f.ops]
+    ops = [op for f in chosen for op in f.ops]
+    touched = sorted({op["params"]["index"] for op in ops})
+    # FL's undo history does not record changes made through the scripting
+    # API, so remember the previous values and restore them ourselves.
+    before = {t: _call("mixer.detail", index=t) for t in touched}
+    results = _call("batch", ops=ops, undo_name="Claude mix fixes",
+                    stop_on_error=False) if ops else []
+    errors = [r["error"] for r in results if "error" in r]
+    _mix_undo_stack.append(mixdoctor.restore_ops(list(before.values())))
+    after = [_call("mixer.detail", index=t) for t in touched]
+    return {"applied": [f.id for f in chosen if f.ops], "advice_only": advice,
+            "errors": errors,
+            "after": [{"index": a["index"], "name": a["name"], "volume_db": a["volume_db"],
+                       "pan": a["pan"], "eq": a["eq"]} for a in after],
+            "undo": "fl_mix_undo puts these tracks back exactly as they were."}
+
+
+_mix_undo_stack: list[list[dict]] = []
+
+
+@mcp.tool()
+def fl_mix_undo() -> dict:
+    """Revert the last fl_mix_fix: volume, pan, width, solo and EQ of the
+    touched mixer tracks go back to their previous values. (FL's own undo
+    does not record changes made through its scripting API.)"""
+    if not _mix_undo_stack:
+        raise ToolError("Nothing to revert: no mix fix was applied in this session.")
+    ops = _mix_undo_stack.pop()
+    results = _call("batch", ops=ops, undo_name="Claude revert mix fixes",
+                    stop_on_error=False)
+    errors = [r["error"] for r in results if "error" in r]
+    return {"reverted_tracks": sorted({op["params"]["index"] for op in ops}),
+            "errors": errors, "remaining_undo_steps": len(_mix_undo_stack)}
 
 
 def main() -> None:

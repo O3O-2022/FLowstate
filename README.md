@@ -39,11 +39,12 @@
 | 🎹 **Writes into the piano roll** | voice-led chords, bass lines that follow them, singable melodies, drum grooves |
 | 🎚️ **Adds instruments** | missing bass, pad or lead? It adds a channel, designs the sound and gives it a mixer track |
 | 🎛️ **Reads and changes the project** | channels, mixer (volume in dB, EQ in Hz, routing, effect slots), plugin parameters by name, presets, patterns, markers, tempo |
+| 🩺 **Mix Doctor** | finds clipping, no headroom, tracks far too loud or quiet, off-center bass, missing low cuts, EQ boosts fighting each other; fixes only what you approve, and reverts them on request |
 | 📈 **Measures** | per-track peak meter while playing, gain-staging report |
-| ↩️ **Safe** | one undo step per batch of edits, crash guards for FL's plugin API, headphones-only mode for public places |
+| ↩️ **Safe** | revertible mix fixes, crash guards for FL's plugin API, headphones-only mode for public places |
 | 🧩 **Everything else** | `fl_api_call` reaches all ~400 FL scripting functions |
 
-53 tools in total. Claude learns how to use them from the bundled skill. You
+56 tools in total. Claude learns how to use them from the bundled skill. You
 can speak any language Claude understands.
 
 ## How a song is made
@@ -137,7 +138,7 @@ plugins, and `fl_add_instrument(role)` for anything that is missing.
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 55 tests, no FL Studio needed (fake FL modules)
+uv run pytest               # 60 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
 

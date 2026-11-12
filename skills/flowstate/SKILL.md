@@ -74,7 +74,14 @@ parts fit.
 - Synth sounds: `fl_plugin_params(channel=..., query="cutoff")` then
   `fl_plugin_set_param(..., param_name=..., value=0..1)`; presets:
   `fl_plugin_preset`.
-- Group related edits in `fl_batch` so one `fl_undo` reverts them.
+- Group related edits in `fl_batch` (one round trip). FL's own undo does
+  not record changes made through scripting, so do not promise `fl_undo`
+  can revert mixer or plugin edits.
+- **Mix check:** when the user asks whether the mix is OK, or after making
+  a song, offer `fl_mix_doctor` (ask before `measure=true`, it plays the song).
+  Explain each finding in plain words, ask which to fix, apply with
+  `fl_mix_fix(ids)`, and offer `fl_mix_undo` if they do not like it. For
+  loudness (LUFS) or true peak of an exported WAV, use the earshot tools.
 - Measure before and after mix changes with `fl_mixer_meter` (it plays the
   song briefly; only when the user is ready to hear it).
 
