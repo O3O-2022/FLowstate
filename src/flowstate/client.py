@@ -90,13 +90,86 @@ class MidiTransport:
         self._out.close_port()
 
 
+class DaemonTransport:
+    """Talks to FL through flowstate-port, which owns the 'FLowstate' virtual
+    MIDI port (FL's replies reach only FLowstate, never FL's own input)."""
+
+    def __init__(self, host: str = "127.0.0.1", port: int | None = None):
+        import socket
+
+        from .daemon import HELLO_LINE, PORT, PORT_NAME
+
+        self.port_name = f"{PORT_NAME} (flowstate-port)"
+        self.on_message: Callable[[bytes], None] = lambda m: None
+        self._sock = socket.create_connection((host, port or PORT), timeout=1.0)
+        self._sock.sendall(HELLO_LINE)
+        self._file = self._sock.makefile("rb")
+        if self._file.readline() != HELLO_LINE:
+            self._sock.close()
+            raise OSError("not a flowstate-port relay")
+        self._sock.settimeout(None)
+        self._lock = threading.Lock()
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self) -> None:
+        try:
+            for line in self._file:
+                try:
+                    self.on_message(bytes.fromhex(line.strip().decode("ascii")))
+                except ValueError:
+                    continue
+        except OSError:
+            pass
+
+    def send(self, msg: bytes) -> None:
+        with self._lock:
+            self._sock.sendall(bytes(msg).hex().encode() + b"\n")
+
+    def close(self) -> None:
+        try:
+            self._sock.close()
+        except OSError:
+            pass
+
+
+def start_daemon() -> None:
+    """Start flowstate-port in the background (no window). It should keep
+    running for as long as FL Studio does: FL does not reliably re-attach to
+    the port if it disappears and comes back."""
+    import subprocess
+    import sys
+
+    exe = Path(sys.executable)
+    pyw = exe.with_name("pythonw.exe")
+    flags = 0x00000008 | 0x08000000  # DETACHED_PROCESS | CREATE_NO_WINDOW
+    subprocess.Popen([str(pyw if pyw.exists() else exe), "-m", "flowstate.daemon"],
+                     creationflags=flags, close_fds=True)
+
+
+def default_transport():
+    """flowstate-port if it is already running, else the loopMIDI port.
+
+    The MCP server does not start flowstate-port itself: a port that appears
+    and disappears with Claude sessions confuses FL. Users who want it run
+    `flowstate-setup --autostart` so it starts at login, before FL."""
+    if os.environ.get("FLOWSTATE_NO_DAEMON") != "1":
+        try:
+            return DaemonTransport()
+        except OSError:
+            pass
+    return MidiTransport()
+
+
 class FLClient:
-    def __init__(self, transport_factory: Callable[[], Any] = MidiTransport,
+    def __init__(self, transport_factory: Callable[[], Any] = default_transport,
                  timeout: float = 10.0):
+        import random
+
         self._factory = transport_factory
         self.timeout = timeout
         self._transport = None
-        self._ids = itertools.count(1)
+        # several MCP servers may share flowstate-port: start ids apart
+        self._ids = itertools.count(random.randint(1, 12000))
         self._lock = threading.Lock()
         self._inbox = protocol.Assembler(protocol.DIR_RESPONSE)
         self._waiting: dict[int, list] = {}
@@ -106,7 +179,26 @@ class FLClient:
             t = self._factory()
             t.on_message = self._on_message
             self._transport = t
+            if isinstance(t, DaemonTransport) and not self._probe():
+                # FL is not listening on the FLowstate port (e.g. FL started
+                # before the port existed): use the loopMIDI port instead.
+                t.close()
+                t = MidiTransport()
+                t.on_message = self._on_message
+                self._transport = t
         return self._transport
+
+    def _probe(self, timeout: float = 3.0) -> bool:
+        msg_id = next(self._ids) & protocol.MAX_ID
+        event = threading.Event()
+        self._waiting[msg_id] = [event]
+        try:
+            for chunk in protocol.encode(protocol.DIR_REQUEST, msg_id,
+                                         {"method": "ping", "params": {}}):
+                self._transport.send(chunk)
+            return event.wait(timeout)
+        finally:
+            self._waiting.pop(msg_id, None)
 
     def _on_message(self, msg: bytes) -> None:
         try:
@@ -138,6 +230,10 @@ class FLClient:
                     t.send(chunk)
                 if not event.wait(self.timeout):
                     port = getattr(t, "port_name", PORT_NAME)
+                    # Pick the transport again next time (FL may have been
+                    # restarted, or flowstate-port may have come up).
+                    if self._factory is default_transport:
+                        self.close()
                     raise FLBridgeError(NOT_RUNNING_HELP.format(port=port))
                 resp = self._waiting[msg_id][1]
             finally:

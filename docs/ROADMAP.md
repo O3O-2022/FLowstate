@@ -59,8 +59,13 @@ a plugin, so every plugin call (including raw `fl_api_call`) checks
   on the request port, and FL hears its own replies (the bridge ignores them).
 - Setup creates a dedicated loopMIDI port, `FLowstate In`, and configures it
   (stress test: 29,480 calls in 20 s, no errors).
-- Next: a small FLowstate-owned virtual port (teVirtualMIDI, installed with
-  loopMIDI) so FL's replies reach only FLowstate, plus macOS (IAC driver).
+- Tried: a FLowstate-owned virtual port (teVirtualMIDI) relayed by a small
+  process, `flowstate-port`. It works and FL's replies reach only FLowstate,
+  but when that process stops while FL has the port open, FL Studio crashes
+  in the Windows MIDI driver (wdmaud2.drv; happened twice). It stays an
+  experimental opt-in (`flowstate-setup --autostart`); loopMIDI is the
+  default. FL did attach to the port when it appeared while FL was running.
+- Next: macOS (IAC driver).
 
 ## P5 — Release
 - Visual README: architecture PNG, demo GIFs, badges, Discord and

@@ -20,6 +20,7 @@ dev = ["pytest>=8"]
 [project.scripts]
 flowstate = "flowstate.server:main"
 flowstate-setup = "flowstate.install:main"
+flowstate-port = "flowstate.daemon:main"
 
 [build-system]
 requires = ["hatchling"]

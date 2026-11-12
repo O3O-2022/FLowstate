@@ -134,6 +134,59 @@ def restart_loopmidi() -> bool:
     return False
 
 
+VIRTUAL_PORT_NAME = "FLowstate"
+VIRTUAL_PORT_NUMBER = 11
+STARTUP_VBS = "FLowstate port.vbs"
+
+
+def startup_dir() -> Path:
+    return Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" \
+        / "Programs" / "Startup"
+
+
+def install_port_daemon() -> Path | None:
+    """Opt-in: start flowstate-port at every login (so its MIDI port exists
+    before FL Studio) and now. Returns the launcher."""
+    from . import virtualport
+    if not virtualport.available():
+        return None
+    from .client import DaemonTransport, start_daemon
+    try:
+        DaemonTransport().close()  # already running
+    except OSError:
+        start_daemon()
+    uv = shutil.which("uv") or "uv"
+    vbs = startup_dir() / STARTUP_VBS
+    # python -m (not the flowstate-port .exe): works even while an MCP server
+    # holds the venv's launchers open
+    cmd = f'"{uv}" --directory "{REPO_ROOT}" run --no-sync pythonw -m flowstate.daemon --idle 0'
+    vbs.write_text('CreateObject("WScript.Shell").Run "'
+                   + cmd.replace('"', '""') + '", 0, False\n', encoding="utf-8")
+    return vbs
+
+
+def remove_autostart() -> bool:
+    vbs = startup_dir() / STARTUP_VBS
+    if vbs.exists():
+        vbs.unlink()
+        return True
+    return False
+
+
+def wait_for_daemon(seconds: float = 15.0) -> bool:
+    import time
+
+    from .client import DaemonTransport
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            DaemonTransport().close()
+            return True
+        except OSError:
+            time.sleep(0.5)
+    return False
+
+
 def _set(path: str, values: dict) -> None:
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as k:
         for name, value in values.items():
@@ -156,6 +209,12 @@ def configure_midi() -> list[str]:
              {"ScriptFolder": CONTROLLER_NAME, "Port": MIDI_PORT_NUMBER, "Enabled": 1,
               "Type": -3})
         _set(rf"{base}\MIDI output\{TO_FL}", {"Port": MIDI_PORT_NUMBER})
+        # The flowstate-port virtual port: preferred, FL's replies reach only
+        # FLowstate. The loopMIDI port above stays as the fallback.
+        _set(rf"{base}\MIDI input\{VIRTUAL_PORT_NAME}",
+             {"ScriptFolder": CONTROLLER_NAME, "Port": VIRTUAL_PORT_NUMBER, "Enabled": 1,
+              "Type": -3})
+        _set(rf"{base}\MIDI output\{VIRTUAL_PORT_NAME}", {"Port": VIRTUAL_PORT_NUMBER})
         for name in UNUSED_PORTS:
             for kind, values in (("MIDI input", {"ScriptFolder": "", "Enabled": 0,
                                                  "Port": -1}),
@@ -250,6 +309,12 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--register", action="store_true",
                     help="add FLowstate to Claude Code and Claude Desktop")
+    ap.add_argument("--autostart", action="store_true",
+                    help="EXPERIMENTAL: start flowstate-port (FLowstate's own MIDI port) "
+                         "at every login. If flowstate-port stops while FL Studio is "
+                         "open, FL crashes (Windows MIDI driver), so never end it then.")
+    ap.add_argument("--no-autostart", action="store_true",
+                    help="stop starting flowstate-port at login")
     args = ap.parse_args()
 
     def ok(msg):
@@ -294,18 +359,33 @@ def main() -> None:
         added = ensure_loopmidi_ports()
         if added or not have_ports:
             if restart_loopmidi():
-                ok(f"loopMIDI ports ready: '{TO_FL}' (to FL), '{FROM_FL}' (from FL)")
+                ok(f"loopMIDI fallback port ready: '{TO_FL}'")
             else:
-                todo(f"Could not start loopMIDI with the ports '{TO_FL}' and "
-                     f"'{FROM_FL}'. Open loopMIDI, add them with +, and run this again.")
+                todo(f"Could not start loopMIDI with the port '{TO_FL}'. Open "
+                     "loopMIDI, add it with +, and run this again.")
         else:
-            ok(f"loopMIDI ports present: '{TO_FL}', '{FROM_FL}'")
+            ok(f"loopMIDI fallback port present: '{TO_FL}'")
         versions = configure_midi()
         if versions:
-            ok(f"FL MIDI settings written for {', '.join(versions)}: input '{TO_FL}' "
-               f"-> {CONTROLLER_NAME}, output '{FROM_FL}', port {MIDI_PORT_NUMBER}")
+            ok(f"FL MIDI settings written for {', '.join(versions)}: "
+               f"'{VIRTUAL_PORT_NAME}' (port {VIRTUAL_PORT_NUMBER}) and fallback "
+               f"'{TO_FL}' (port {MIDI_PORT_NUMBER}) -> {CONTROLLER_NAME}")
         else:
             todo("FL Studio settings not found in the registry; start FL once first.")
+
+    from . import virtualport
+    if args.no_autostart and remove_autostart():
+        ok("flowstate-port no longer starts at login")
+    if args.autostart:
+        if not virtualport.available():
+            todo("teVirtualMIDI driver not found; FLowstate will use the loopMIDI port.")
+        else:
+            launcher = install_port_daemon()
+            if wait_for_daemon():
+                ok(f"flowstate-port running (MIDI port '{VIRTUAL_PORT_NAME}'); starts "
+                   f"at login ({launcher}). Restart FL Studio once to use it.")
+            else:
+                todo("flowstate-port did not start; FLowstate will use the loopMIDI port.")
 
     skill = install_skill()
     if skill:
