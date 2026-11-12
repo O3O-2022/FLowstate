@@ -52,6 +52,16 @@ a plugin, so every plugin call (including raw `fl_api_call`) checks
 - Flag heavy plugins and suggest freezing or rendering to audio
 - Edison audio scripts for offline processing
 
+## Transport notes
+- FL sends a MIDI script's output to the output port that has the same name
+  as the script's input (verified on FL 2026), so a request port and a
+  separate reply port on loopMIDI is not possible: replies always come back
+  on the request port, and FL hears its own replies (the bridge ignores them).
+- Setup creates a dedicated loopMIDI port, `FLowstate In`, and configures it
+  (stress test: 29,480 calls in 20 s, no errors).
+- Next: a small FLowstate-owned virtual port (teVirtualMIDI, installed with
+  loopMIDI) so FL's replies reach only FLowstate, plus macOS (IAC driver).
+
 ## P5 — Release
 - Visual README: architecture PNG, demo GIFs, badges, Discord and
   Buy Me a Coffee buttons

@@ -66,15 +66,16 @@ can speak any language Claude understands.
 
 FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
 ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
-virtual MIDI port (about 12 ms per call). Notes are written by a piano roll
+a dedicated virtual MIDI port (about 1 ms per call; 1,400+ calls per
+second in a stress test without errors). Notes are written by a piano roll
 script that FLowstate regenerates for every job. FL's API cannot create
 channels, so new instruments are clones of a synth in the project (FL's own
 Alt+C) that FLowstate then reshapes.
 
 ## Install (Windows, FL Studio 2024+)
 
-1. Install [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html),
-   press **+** once to create `loopMIDI Port`, and keep it running.
+1. Install [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)
+   (setup creates FLowstate's own port, `FLowstate In`).
 2. Install [uv](https://docs.astral.sh/uv/).
 3. Close FL Studio, then:
 
@@ -85,7 +86,8 @@ uv sync
 uv run flowstate-setup --register
 ```
 
-`flowstate-setup` copies the FL scripts, sets FL's MIDI settings for you,
+`flowstate-setup` creates the MIDI port, copies the FL scripts, sets
+FL's MIDI settings for you,
 installs the Claude skill and registers the MCP server in Claude Code and
 Claude Desktop. Then open FL Studio and talk to Claude.
 
@@ -138,7 +140,7 @@ plugins, and `fl_add_instrument(role)` for anything that is missing.
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 60 tests, no FL Studio needed (fake FL modules)
+uv run pytest               # 63 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
 

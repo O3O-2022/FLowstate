@@ -24,7 +24,7 @@ import winreg
 from ctypes import wintypes
 from pathlib import Path
 
-from .client import _fl_script_dir
+from .client import FROM_FL, TO_FL, _fl_script_dir
 
 SCRIPT_FILES = ("device_FLowstate.py", "flmcp_bridge.py", "flmcp_protocol.py",
                 "flmcp_core.py", "flmcp_p1.py")
@@ -82,21 +82,106 @@ def midi_ports() -> tuple[list[str], list[str]]:
             [strip(p) for p in rtmidi.MidiOut().get_ports()])
 
 
-def configure_midi(port_name: str) -> list[str]:
-    """Write FL's MIDI settings for the loopMIDI port (FL must be closed)."""
+LOOPMIDI_PORTS_KEY = r"Software\Tobias Erichsen\loopMIDI\Ports"
+LOOPMIDI_EXE = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) \
+    / "Tobias Erichsen" / "loopMIDI" / "loopMIDI.exe"
+TWO_PORTS = tuple(dict.fromkeys((TO_FL, FROM_FL)))  # one port unless overridden
+UNUSED_PORTS = ("FLowstate Out",)  # created by an earlier two-port attempt
+LEGACY_PORT_NAME = "loopMIDI Port"
+
+
+def loopmidi_installed() -> bool:
+    try:
+        winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Tobias Erichsen\loopMIDI").Close()
+        return True
+    except OSError:
+        return LOOPMIDI_EXE.exists()
+
+
+def ensure_loopmidi_ports() -> list[str]:
+    """Add the FLowstate ports to loopMIDI's saved port list. Returns the
+    names that were added (loopMIDI must restart to create them)."""
+    added = []
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, LOOPMIDI_PORTS_KEY) as k:
+        existing = {winreg.EnumValue(k, i)[0] for i in range(winreg.QueryInfoKey(k)[1])}
+        for name in UNUSED_PORTS:
+            if name in existing and name not in TWO_PORTS:
+                winreg.DeleteValue(k, name)  # gone after loopMIDI's next start
+        for name in TWO_PORTS:
+            if name not in existing:
+                winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, 1)
+                added.append(name)
+    return added
+
+
+def restart_loopmidi() -> bool:
+    exe = LOOPMIDI_EXE
+    out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                          "(Get-Process loopMIDI -ErrorAction SilentlyContinue).Path"],
+                         capture_output=True, text=True).stdout.strip()
+    if out:
+        exe = Path(out.splitlines()[0])
+        subprocess.run(["taskkill", "/IM", "loopMIDI.exe", "/F"], capture_output=True)
+    if not exe.exists():
+        return False
+    subprocess.Popen([str(exe)])
+    import time
+    for _ in range(20):
+        ins, outs = midi_ports()
+        if all(p in ins and p in outs for p in TWO_PORTS):
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def _set(path: str, values: dict) -> None:
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as k:
+        for name, value in values.items():
+            # FL stores every device setting as a string; a DWORD here makes
+            # FL crash on startup.
+            winreg.SetValueEx(k, name, 0, winreg.REG_SZ, str(value))
+
+
+def configure_midi() -> list[str]:
+    """Point FL at the two FLowstate ports (FL must be closed): the bridge
+    listens on TO_FL and answers on FROM_FL. A single-port setup from an
+    older version is switched off so it cannot echo replies back into FL."""
     done = []
     for ver in fl_registry_versions():
         base = FL_DEVICES_KEY.format(ver=ver)
-        for kind, values in (
-                ("MIDI input", {"ScriptFolder": CONTROLLER_NAME, "Port": MIDI_PORT_NUMBER,
-                                "Enabled": 1}),
-                ("MIDI output", {"Port": MIDI_PORT_NUMBER})):
-            path = rf"{base}\{kind}\{port_name}"
-            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as k:
-                for name, value in values.items():
-                    # FL stores every device setting as a string; a DWORD
-                    # here makes FL crash on startup.
-                    winreg.SetValueEx(k, name, 0, winreg.REG_SZ, str(value))
+        # Type -3 marks a script controller; without it FL drops ScriptFolder.
+        # FL sends the script's replies to the output with the same name as
+        # its input, so that output gets the same port number.
+        _set(rf"{base}\MIDI input\{TO_FL}",
+             {"ScriptFolder": CONTROLLER_NAME, "Port": MIDI_PORT_NUMBER, "Enabled": 1,
+              "Type": -3})
+        _set(rf"{base}\MIDI output\{TO_FL}", {"Port": MIDI_PORT_NUMBER})
+        for name in UNUSED_PORTS:
+            for kind, values in (("MIDI input", {"ScriptFolder": "", "Enabled": 0,
+                                                 "Port": -1}),
+                                 ("MIDI output", {"Port": -1})):
+                path = rf"{base}\{kind}\{name}"
+                try:
+                    winreg.OpenKey(winreg.HKEY_CURRENT_USER, path).Close()
+                except OSError:
+                    continue
+                _set(path, values)
+        for kind, values in (("MIDI input", {"ScriptFolder": "", "Enabled": 0,
+                                             "Port": -1}),
+                             ("MIDI output", {"Port": -1})):
+            path = rf"{base}\{kind}\{LEGACY_PORT_NAME}"
+            try:
+                winreg.OpenKey(winreg.HKEY_CURRENT_USER, path).Close()
+            except OSError:
+                continue
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
+                try:
+                    script = winreg.QueryValueEx(k, "ScriptFolder")[0]
+                except OSError:
+                    script = CONTROLLER_NAME
+            if kind == "MIDI output" or script in ("", CONTROLLER_NAME,
+                                                   "FL Studio MCP Bridge"):
+                _set(path, values)
         done.append(f"FL Studio {ver}")
     return done
 
@@ -165,8 +250,6 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--register", action="store_true",
                     help="add FLowstate to Claude Code and Claude Desktop")
-    ap.add_argument("--port", default="loopMIDI Port",
-                    help="loopMIDI port name (default: 'loopMIDI Port')")
     args = ap.parse_args()
 
     def ok(msg):
@@ -196,25 +279,31 @@ def main() -> None:
         ok(f"piano roll script -> {f}")
 
     ins, outs = midi_ports()
-    if args.port not in ins or args.port not in outs:
-        todo(f"MIDI port '{args.port}' not found. Install loopMIDI "
-             "(https://www.tobias-erichsen.de/software/loopmidi.html), "
-             "click + to create a port, keep loopMIDI running, and run this again.")
+    have_ports = all(p in ins and p in outs for p in TWO_PORTS)
+    if not loopmidi_installed():
+        todo("loopMIDI is not installed. Install it "
+             "(https://www.tobias-erichsen.de/software/loopmidi.html) and run this again.")
     elif fl_running():
-        reloaded = reload_running_bridge()
+        reloaded = reload_running_bridge() if have_ports else None
         if reloaded:
             ok(f"FL Studio is running; bridge reloaded ({reloaded})")
         else:
-            todo("FL Studio is running, so its MIDI settings cannot be changed now. "
-                 "Close FL Studio and run this again (or set them by hand: "
-                 f"Options > MIDI settings, input '{args.port}' -> controller "
-                 f"'{CONTROLLER_NAME}', port {MIDI_PORT_NUMBER}; output '{args.port}' "
-                 f"-> port {MIDI_PORT_NUMBER}).")
+            todo("FL Studio is running, so the MIDI ports and FL's MIDI settings "
+                 "cannot be set up now. Close FL Studio and run this again.")
     else:
-        versions = configure_midi(args.port)
+        added = ensure_loopmidi_ports()
+        if added or not have_ports:
+            if restart_loopmidi():
+                ok(f"loopMIDI ports ready: '{TO_FL}' (to FL), '{FROM_FL}' (from FL)")
+            else:
+                todo(f"Could not start loopMIDI with the ports '{TO_FL}' and "
+                     f"'{FROM_FL}'. Open loopMIDI, add them with +, and run this again.")
+        else:
+            ok(f"loopMIDI ports present: '{TO_FL}', '{FROM_FL}'")
+        versions = configure_midi()
         if versions:
-            ok(f"MIDI settings written for {', '.join(versions)} "
-               f"('{args.port}', port {MIDI_PORT_NUMBER})")
+            ok(f"FL MIDI settings written for {', '.join(versions)}: input '{TO_FL}' "
+               f"-> {CONTROLLER_NAME}, output '{FROM_FL}', port {MIDI_PORT_NUMBER}")
         else:
             todo("FL Studio settings not found in the registry; start FL once first.")
 

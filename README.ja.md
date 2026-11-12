@@ -64,15 +64,15 @@
 </p>
 
 FL Studio の Python サンドボックスはソケット、ファイル、パイプ、共有メモリ、
-ctypes をすべてブロックします。そのため FLowstate は仮想 MIDI ポート上の SysEx
-メッセージで FL とやり取りします(1 回あたり約 12ms)。ノートはジョブごとに生成
+ctypes をすべてブロックします。そのため FLowstate はFLowstate 専用の仮想 MIDI ポート上の
+SysEx メッセージで FL とやり取りします(1 回あたり約 1ms、負荷試験で毎秒 1,400 回以上をエラーなし)。ノートはジョブごとに生成
 し直すピアノロールスクリプトで書き込みます。FL の API はチャンネルを作れないので、
 新しい楽器はプロジェクト内のシンセを FL の Alt+C で複製し、音を作り直して用意します。
 
 ## インストール (Windows、FL Studio 2024 以降)
 
-1. [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) をインストールし、
-   **+** を 1 回押して `loopMIDI Port` を作り、起動したままにします。
+1. [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) をインストールします
+   (FLowstate 専用ポート `FLowstate In` はセットアップが作成します)。
 2. [uv](https://docs.astral.sh/uv/) をインストールします。
 3. FL Studio を閉じてから実行します:
 
@@ -83,7 +83,7 @@ uv sync
 uv run flowstate-setup --register
 ```
 
-`flowstate-setup` が FL スクリプトのコピー、FL の MIDI 設定、Claude スキルの
+`flowstate-setup` が MIDI ポートの作成、FL スクリプトのコピー、FL の MIDI 設定、Claude スキルの
 インストール、Claude Code と Claude Desktop への MCP サーバー登録をまとめて
 行います。あとは FL Studio を開いて Claude に話しかけるだけです。
 
@@ -137,7 +137,7 @@ FLowstate は **プロジェクトに入っている楽器やサンプルなら�
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 60 テスト、FL Studio 不要 (偽の FL モジュール)
+uv run pytest               # 63 テスト、FL Studio 不要 (偽の FL モジュール)
 uv run python scripts/smoke_mcp.py fl_ping   # 起動中の FL と MCP で通信
 ```
 

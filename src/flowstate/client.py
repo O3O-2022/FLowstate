@@ -9,12 +9,18 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
-PORT_NAME = os.environ.get("FLOWSTATE_MIDI_PORT", "loopMIDI")
+# FL sends a script's MIDI output to the output port with the same name as the
+# script's input (verified on FL 2026), so replies come back on the same
+# loopMIDI port the requests go to. A port owned by a FLowstate process
+# (teVirtualMIDI) would avoid FL hearing its own replies; see ROADMAP.
+TO_FL = os.environ.get("FLOWSTATE_MIDI_TO_FL", "FLowstate In")
+FROM_FL = os.environ.get("FLOWSTATE_MIDI_FROM_FL", TO_FL)
+LEGACY_PORT = os.environ.get("FLOWSTATE_MIDI_PORT", "loopMIDI")  # single-port setups
+PORT_NAME = f"{TO_FL} / {FROM_FL}"
 NOT_RUNNING_HELP = (
-    "FL Studio did not answer. Make sure FL Studio is open and, in Options > "
-    "MIDI settings, the '{port}' input uses Controller type 'FLowstate' and "
-    "the '{port}' output has the same Port number as that input (run "
-    "`flowstate-setup` with FL closed to set this up)."
+    "FL Studio did not answer. Make sure FL Studio and loopMIDI are open. "
+    "If it keeps failing, close FL Studio and run `flowstate-setup` again "
+    "(it creates the '{port}' MIDI ports and sets FL's MIDI settings)."
 )
 
 
@@ -41,28 +47,40 @@ def _load_protocol():
 protocol = _load_protocol()
 
 
-class MidiTransport:
-    """Sends SysEx to, and receives SysEx from, one virtual MIDI port."""
+def pick_ports(outputs: list[str], inputs: list[str]) -> tuple[int, int, str]:
+    """(output index to send on, input index to listen on, label).
 
-    def __init__(self, port_name: str = PORT_NAME):
+    Prefers the two-port setup; falls back to one shared legacy port.
+    """
+    def find(ports, name):
+        return next((i for i, p in enumerate(ports) if name.lower() in p.lower()), None)
+
+    o, i = find(outputs, TO_FL), find(inputs, FROM_FL)
+    if o is not None and i is not None:
+        return o, i, PORT_NAME
+    o, i = find(outputs, LEGACY_PORT), find(inputs, LEGACY_PORT)
+    if o is not None and i is not None:
+        return o, i, LEGACY_PORT
+    raise FLBridgeError(
+        f"MIDI ports '{TO_FL}' and '{FROM_FL}' not found. Start loopMIDI, or close "
+        f"FL Studio and run `flowstate-setup` to create them (outputs: "
+        f"{', '.join(outputs) or 'none'}; inputs: {', '.join(inputs) or 'none'}).")
+
+
+class MidiTransport:
+    """Sends SysEx to FL on one virtual MIDI port and listens on another."""
+
+    def __init__(self):
         import rtmidi
 
-        self.port_name = port_name
         self._out = rtmidi.MidiOut()
         self._in = rtmidi.MidiIn()
         self._in.ignore_types(sysex=False, timing=True, active_sense=True)
-        self._out.open_port(self._find(self._out.get_ports(), "output"))
-        self._in.open_port(self._find(self._in.get_ports(), "input"))
+        o, i, self.port_name = pick_ports(self._out.get_ports(), self._in.get_ports())
+        self._out.open_port(o)
+        self._in.open_port(i)
         self.on_message: Callable[[bytes], None] = lambda m: None
         self._in.set_callback(lambda ev, _data: self.on_message(bytes(ev[0])))
-
-    def _find(self, ports: list[str], kind: str) -> int:
-        for i, name in enumerate(ports):
-            if self.port_name.lower() in name.lower():
-                return i
-        raise FLBridgeError(
-            f"No MIDI {kind} named like '{self.port_name}'. Start loopMIDI and "
-            f"create a port (available: {', '.join(ports) or 'none'}).")
 
     def send(self, msg: bytes) -> None:
         self._out.send_message(list(msg))
