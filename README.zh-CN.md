@@ -2,7 +2,12 @@
 
 <h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
-**对 Claude 说话，就能在 FL Studio 里做音乐。**
+### 说一句话，FL Studio 里就有一首完整的歌。
+
+真实的音符写进你的钢琴卷帘，用真实的乐器演奏，随你修改。<br>
+不需要懂乐理，也不需要会用 FL Studio。免费开源。
+
+[![免费安装](https://img.shields.io/badge/%E5%85%8D%E8%B4%B9%E5%AE%89%E8%A3%85-FF8A1F?style=for-the-badge)](#安装windowsfl-studio-2024-及以上) [![查看对比](https://img.shields.io/badge/%E6%9F%A5%E7%9C%8B%E5%AF%B9%E6%AF%94-343946?style=for-the-badge)](#与其他-mcp-对比)
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
 
@@ -30,6 +35,33 @@
   <img src="docs/assets/song.svg" alt="FLowstate 写出的歌曲：各段落与各声部的音符">
 </p>
 
+## 为什么选择 FLowstate
+
+大多数 FL Studio MCP 给 AI 一套操作工具，音乐则交给 AI 自己写。
+FLowstate 有自己的**作曲引擎**。
+
+- **是整首歌，不是一段循环。** 选好风格和情绪，鼓、贝斯、和弦、旋律会按段落写好，
+  每次副歌都会回到同一个 hook。
+- **是音符，不是音频文件。** 一切都写进钢琴卷帘。改和弦、换合成器、只留喜欢的声部，都可以。
+- **先由你决定。** Claude 用简单的选择题提问，并先展示计划。你说“好”之前，什么都不会写入。
+- **麻烦的设置自动完成。** 一条命令创建 MIDI 端口、填好 FL 的 MIDI 设置并注册到 Claude。
+- **在咖啡馆也放心。** 打开仅耳机模式（在 MCP 配置中设置
+  `FLOWSTATE_HEADPHONES_ONLY=1`）后，FLowstate 会拒绝通过扬声器播放。
+
+## 歌曲是怎样做出来的
+
+<p align="center">
+  <img src="docs/assets/chat.zh-CN.svg" alt="从提出需求到完成">
+</p>
+
+1. **你说：**“帮我做一首歌。”
+2. **Claude 反问**（选择题）：风格、情绪、速度、长度，以及使用哪些乐器
+   - **风格模板：** FL 自带的风格模板，整套乐器已就绪
+   - **只用我的通道：** 只使用工程里现有的声音
+   - **自动添加：** 保留工程，只补上缺少的乐器
+3. **Claude 展示计划：** 调性、速度、和弦进行、段落、各乐器负责什么
+4. **你说“好”**，FLowstate 就把每个声部写进 FL。
+
 ## 能做什么
 
 | | |
@@ -53,26 +85,35 @@
   <img src="docs/assets/genres.svg" alt="11 种风格的鼓点与速度，以及 7 种情绪">
 </p>
 
-## 歌曲是怎样做出来的
+## 混音医生
 
-1. **你说：**“帮我做一首歌。”
-2. **Claude 反问**（选择题）：风格、情绪、速度、长度，以及使用哪些乐器
-   - **风格模板：** FL 自带的风格模板，整套乐器已就绪
-   - **只用我的通道：** 只使用工程里现有的声音
-   - **自动添加：** 保留工程，只补上缺少的乐器
-3. **Claude 展示计划：** 调性、速度、和弦进行、段落、各乐器负责什么
-4. **你说“好”**，FLowstate 就把每个声部写进 FL。
-
-## 工作原理
+问一句“我的混音还行吗？”它会找出问题，用通俗的话解释，只修复你同意的部分。
+不满意的话，说一声就能恢复原样。
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 服务器 → FL Studio">
+  <img src="docs/assets/mixdoctor.svg" alt="示例混音在混音医生修复前后的对比">
 </p>
 
-FL Studio 的 Python 沙盒屏蔽了套接字、文件、管道、共享内存和 ctypes，因此
-FLowstate 通过专用虚拟 MIDI 端口上的 SysEx 消息与 FL 通信（每次约 1ms，压力测试中每秒 1,400 次以上无错误）。音符由每次
-任务重新生成的钢琴卷帘脚本写入。FL 的 API 不能创建通道，所以新乐器是用 FL 自带的
-Alt+C 复制工程中已有的合成器，再重新设计音色得到的。
+<p align="center"><sub>对示例混音运行真实诊断的结果：左侧为修复前的峰值 (dBFS)，右侧为调整推子后的预计值。</sub></p>
+
+## 与其他 MCP 对比
+
+| | **FLowstate** | [karl-andres](https://github.com/karl-andres/fl-studio-mcp) | [rosasynthesiz](https://github.com/rosasynthesiz/flstudio-mcp) | [fLMCP](https://github.com/geezoria/FLStudioMCP) | [PostFader](https://github.com/synopsys0/postfader-fl-studio-mcp) |
+|---|---|---|---|---|---|
+| 按风格和情绪生成整首歌 | ✅ 一次调用，直接写入钢琴卷帘 | — | AI 自己写音符，导出为 MIDI 文件 | 分声部生成器，或用 AI 写的模式生成工程文件 | 多步骤草稿计划 |
+| 在 Windows 上自动填写 FL 的 MIDI 设置 | ✅ | 手动 | 手动 | ✅ | 手动 |
+| 阻止扬声器播放 | ✅ 可选 | — | — | — | — |
+| 韩语、日语、中文说明 | ✅ | — | — | — | — |
+| 混音诊断 | ✅ | — | ✅ | ✅ | ✅ |
+| 响度 (LUFS) | — | — | — | ✅ | ✅ |
+| macOS | 暂不支持 | ✅ | ✅ | ✅ 大部分工具 | ✅ |
+| FL Studio 版本 | 2024+ | 20.7+ | 2025+ | 2024+ | 2026 |
+
+于 2026 年 12 月 10 日根据各项目的 README 和源代码核对；“—”表示没有找到。
+如有过时内容，请[提交 issue](https://github.com/O3O-2022/FLowstate/issues)。
+
+**一句话：** 想把灵感变成整首歌，就用 FLowstate。如果现在就需要 macOS 或响度测量，
+fLMCP 和 PostFader 也是不错的选择。
 
 ## 安装（Windows，FL Studio 2024 及以上）
 
@@ -118,6 +159,31 @@ FLowstate 可以为 **工程中已有的任何乐器或采样** 写音乐：你�
 `fl_compose_*(channel=...)`、用于步进音序器采样的 `fl_drum_groove(channels_map=...)`、
 用于鼓插件的 `fl_drum_groove(fpc_channel=...)`，以及补充缺失乐器的
 `fl_add_instrument(role)`。
+
+## 工作原理
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 服务器 → FL Studio">
+</p>
+
+FL Studio 的 Python 沙盒屏蔽了套接字、文件、管道、共享内存和 ctypes，因此
+FLowstate 通过专用虚拟 MIDI 端口上的 SysEx 消息与 FL 通信（每次约 1ms，压力测试中每秒 1,400 次以上无错误）。音符由每次
+任务重新生成的钢琴卷帘脚本写入。FL 的 API 不能创建通道，所以新乐器是用 FL 自带的
+Alt+C 复制工程中已有的合成器，再重新设计音色得到的。
+
+## 常见问题
+
+**需要会 FL Studio 或乐理吗？** 不需要。用自己的话说出想法，其余的 Claude 会问你。
+
+**结果可以修改吗？** 可以。就是普通通道里的普通钢琴卷帘音符。
+
+**能用我自己的插件和采样吗？** 可以，工程里的任何通道都行。
+请看[使用你自己的声音](#使用你自己的声音)。
+
+**要花多少钱？** FLowstate 采用 MIT 许可证，免费。你需要有 FL Studio 和 Claude。
+
+**会上传我的工程吗？** FLowstate 在你的电脑上运行，自身不会访问互联网。
+通道名称、电平等工具返回的信息会被 Claude 看到。
 
 ## 局限（坦白说）
 

@@ -2,7 +2,12 @@
 
 <h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
-**Claude에게 말로 하면, FL Studio에서 음악이 만들어집니다.**
+### 한 문장이면, FL Studio에 곡 하나가 완성됩니다.
+
+내 피아노롤에 진짜 노트로, 진짜 악기로. 마음대로 고칠 수 있습니다.<br>
+작곡도 FL Studio도 몰라도 됩니다. 무료 오픈소스입니다.
+
+[![무료로 설치](https://img.shields.io/badge/%EB%AC%B4%EB%A3%8C%EB%A1%9C_%EC%84%A4%EC%B9%98-FF8A1F?style=for-the-badge)](#설치-windows-fl-studio-2024-이상) [![비교해 보기](https://img.shields.io/badge/%EB%B9%84%EA%B5%90%ED%95%B4_%EB%B3%B4%EA%B8%B0-343946?style=for-the-badge)](#다른-mcp와-비교)
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
@@ -30,6 +35,36 @@
   <img src="docs/assets/song.svg" alt="FLowstate가 쓴 곡: 구간별, 파트별 노트">
 </p>
 
+## 왜 FLowstate인가요
+
+대부분의 FL Studio MCP는 AI에게 조작 도구를 주고, 음악은 AI에게 맡깁니다.
+FLowstate에는 자체 **작곡 엔진**이 있습니다.
+
+- **루프가 아니라 곡 전체.** 장르와 분위기만 고르세요. 드럼, 베이스, 코드,
+  멜로디를 구간마다 쓰고, 코러스마다 같은 훅이 돌아옵니다.
+- **오디오 파일이 아니라 노트.** 전부 피아노롤에 들어갑니다. 코드를 바꾸고,
+  신스를 갈아 끼우고, 마음에 드는 파트만 남기세요.
+- **결정은 내가 먼저.** Claude가 쉬운 선택지로 묻고 계획을 보여 줍니다.
+  "좋아"라고 하기 전에는 아무것도 쓰지 않습니다.
+- **귀찮은 설정은 알아서.** 명령 하나로 MIDI 포트를 만들고, FL의 MIDI 설정을
+  채우고, Claude에 등록합니다.
+- **카페에서도 안심.** 헤드폰 전용 모드(MCP 설정에
+  `FLOWSTATE_HEADPHONES_ONLY=1`)를 켜면 FLowstate가 스피커로는 재생하지 않습니다.
+
+## 곡이 만들어지는 과정
+
+<p align="center">
+  <img src="docs/assets/chat.ko.svg" alt="요청에서 완성까지">
+</p>
+
+1. **요청:** "곡 하나 만들어줘."
+2. **Claude가 되묻기**(선택지): 장르, 분위기, 템포, 길이, 그리고 쓸 악기
+   - **장르 템플릿:** FL 기본 장르 템플릿, 밴드 구성이 다 준비됨
+   - **내 채널만:** 지금 프로젝트에 있는 소리만 사용
+   - **자동 추가:** 프로젝트는 그대로 두고 없는 악기만 추가
+3. **계획 보여 주기:** 키, 템포, 코드 진행, 구간, 악기별 담당
+4. **"좋아"라고 하면** FLowstate가 모든 파트를 FL에 씁니다.
+
 ## 할 수 있는 것
 
 | | |
@@ -53,28 +88,36 @@ Claude가 이해하는 언어라면 무엇으로 말해도 됩니다.
   <img src="docs/assets/genres.svg" alt="장르 11종의 드럼 그루브와 템포, 분위기 7종">
 </p>
 
-## 곡이 만들어지는 과정
+## 믹스 닥터
 
-1. **요청:** "곡 하나 만들어줘."
-2. **Claude가 되묻기**(선택지): 장르, 분위기, 템포, 길이, 그리고 쓸 악기
-   - **장르 템플릿:** FL 기본 장르 템플릿, 밴드 구성이 다 준비됨
-   - **내 채널만:** 지금 프로젝트에 있는 소리만 사용
-   - **자동 추가:** 프로젝트는 그대로 두고 없는 악기만 추가
-3. **계획 보여 주기:** 키, 템포, 코드 진행, 구간, 악기별 담당
-4. **"좋아"라고 하면** FLowstate가 모든 파트를 FL에 씁니다.
-
-## 동작 방식
+"믹스 괜찮아?"라고 물어보세요. 문제를 찾아 쉬운 말로 설명하고, 승인한 것만
+고칩니다. 마음에 안 들면 한마디로 되돌립니다.
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 서버 → FL Studio">
+  <img src="docs/assets/mixdoctor.svg" alt="믹스 닥터가 고치기 전과 후의 예시 믹스">
 </p>
 
-FL Studio의 Python 샌드박스는 소켓, 파일, 파이프, 공유 메모리, ctypes를 모두
-막습니다. 그래서 FLowstate는 FLowstate 전용 가상 MIDI 포트의 SysEx 메시지로 FL과 통신합니다(호출당 약 1ms,
-부하 시험에서 초당 1,400회 이상을 오류 없이 처리).
-노트는 작업마다 새로 생성하는 피아노롤 스크립트로 씁니다.
-FL API는 채널을 만들 수 없어서, 새 악기는 프로젝트에 있는 신스를 FL의 Alt+C로
-복제한 뒤 소리를 다시 설계해서 만듭니다.
+<p align="center"><sub>예시 믹스에 실제 진단을 돌린 결과입니다. 왼쪽은 수정 전 피크(dBFS), 오른쪽은 페이더 조정 후 예상값입니다.</sub></p>
+
+## 다른 MCP와 비교
+
+| | **FLowstate** | [karl-andres](https://github.com/karl-andres/fl-studio-mcp) | [rosasynthesiz](https://github.com/rosasynthesiz/flstudio-mcp) | [fLMCP](https://github.com/geezoria/FLStudioMCP) | [PostFader](https://github.com/synopsys0/postfader-fl-studio-mcp) |
+|---|---|---|---|---|---|
+| 장르와 분위기로 곡 전체 만들기 | ✅ 한 번에, 피아노롤로 | — | AI가 쓴 노트를 MIDI 파일로 내보내기 | 파트별 생성기, 또는 AI가 쓴 패턴으로 프로젝트 파일 생성 | 여러 단계의 초안 계획 |
+| Windows에서 FL MIDI 설정 자동 입력 | ✅ | 직접 | 직접 | ✅ | 직접 |
+| 스피커 재생 차단 | ✅ 선택 | — | — | — | — |
+| 한국어·일본어·중국어 안내서 | ✅ | — | — | — | — |
+| 믹스 진단 | ✅ | — | ✅ | ✅ | ✅ |
+| 라우드니스(LUFS) | — | — | — | ✅ | ✅ |
+| macOS | 아직 | ✅ | ✅ | ✅ 대부분 | ✅ |
+| FL Studio 버전 | 2024+ | 20.7+ | 2025+ | 2024+ | 2026 |
+
+2026년 12월 10일에 각 프로젝트의 README와 소스 코드로 확인했습니다. "—"는
+찾지 못했다는 뜻입니다. 바뀐 내용이 있으면
+[이슈로 알려 주세요](https://github.com/O3O-2022/FLowstate/issues).
+
+**한마디로:** 아이디어를 곡 전체로 만들고 싶다면 FLowstate입니다. 지금 당장
+macOS나 라우드니스 측정이 필요하다면 fLMCP와 PostFader도 좋은 선택입니다.
 
 ## 설치 (Windows, FL Studio 2024 이상)
 
@@ -120,6 +163,35 @@ FLowstate는 **프로젝트에 이미 들어 있는 악기나 샘플이라면 �
 `fl_compose_*(channel=...)`, 스텝 시퀀서 샘플용 `fl_drum_groove(channels_map=...)`,
 드럼 플러그인용 `fl_drum_groove(fpc_channel=...)`, 없는 악기를 위한
 `fl_add_instrument(role)`을 씁니다.
+
+## 동작 방식
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 서버 → FL Studio">
+</p>
+
+FL Studio의 Python 샌드박스는 소켓, 파일, 파이프, 공유 메모리, ctypes를 모두
+막습니다. 그래서 FLowstate는 FLowstate 전용 가상 MIDI 포트의 SysEx 메시지로 FL과 통신합니다(호출당 약 1ms,
+부하 시험에서 초당 1,400회 이상을 오류 없이 처리).
+노트는 작업마다 새로 생성하는 피아노롤 스크립트로 씁니다.
+FL API는 채널을 만들 수 없어서, 새 악기는 프로젝트에 있는 신스를 FL의 Alt+C로
+복제한 뒤 소리를 다시 설계해서 만듭니다.
+
+## 자주 묻는 질문
+
+**FL Studio나 화성학을 알아야 하나요?** 아니요. 원하는 걸 편하게 말하면
+나머지는 Claude가 물어봅니다.
+
+**결과를 고칠 수 있나요?** 네. 평범한 채널에 들어간 평범한 피아노롤 노트입니다.
+
+**내 플러그인과 샘플도 쓸 수 있나요?** 네, 프로젝트에 있는 채널이면 됩니다.
+[내 소리로 만들기](#내-소리로-만들기)를 보세요.
+
+**얼마인가요?** FLowstate는 MIT 라이선스로 무료입니다. FL Studio와 Claude가
+필요합니다.
+
+**내 프로젝트가 업로드되나요?** FLowstate는 내 PC에서 실행되고 스스로 인터넷에
+접속하지 않습니다. 채널 이름이나 레벨처럼 도구가 알려 주는 정보는 Claude가 봅니다.
 
 ## 한계 (정직하게)
 

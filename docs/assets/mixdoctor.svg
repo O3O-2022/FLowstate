@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 350" width="1000" height="350" role="img" aria-labelledby="t" xml:lang="en">
+<title id="t">Peak levels of a sample mix before and after the Mix Doctor&#x27;s fixes, with each change it makes</title>
+<style>
+text{font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;fill:#c9cfda;font-size:15px}
+.b{font-weight:700;fill:#f2f4f8} .m{fill:#98a1b1} .s{font-size:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="1000" height="350" rx="14" fill="#14161c"/>
+<rect x="24.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#1e2129"/>
+<text x="40.0" y="54.0" class="b" style="font-size:17px">Kick</text>
+<rect x="40.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="40.0" y="108.0" width="14.0" height="144.0" fill="#5a6274" rx="3"/>
+<text x="58.0" y="113.0" class="m" style="font-size:13px">−6.0</text>
+<rect x="102.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="102.0" y="108.0" width="14.0" height="144.0" fill="#2ec4b6" rx="3"/>
+<text x="120.0" y="113.0" class="m" style="font-size:13px">−6.0</text>
+<text x="40.0" y="280.0" class="s m" >OK</text>
+<rect x="185.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#1e2129"/>
+<text x="201.0" y="54.0" class="b" style="font-size:17px">Sub</text>
+<rect x="201.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="201.0" y="111.0" width="14.0" height="141.0" fill="#5a6274" rx="3"/>
+<text x="219.0" y="116.0" class="m" style="font-size:13px">−7.0</text>
+<rect x="263.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="263.0" y="111.0" width="14.0" height="141.0" fill="#2ec4b6" rx="3"/>
+<text x="281.0" y="116.0" class="m" style="font-size:13px">−7.0</text>
+<text x="201.0" y="280.0" class="s b" >pan → center</text>
+<rect x="346.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#1e2129"/>
+<text x="362.0" y="54.0" class="b" style="font-size:17px">Pad</text>
+<rect x="362.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="362.0" y="120.0" width="14.0" height="132.0" fill="#5a6274" rx="3"/>
+<text x="380.0" y="125.0" class="m" style="font-size:13px">−10.0</text>
+<rect x="424.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="424.0" y="120.0" width="14.0" height="132.0" fill="#2ec4b6" rx="3"/>
+<text x="442.0" y="125.0" class="m" style="font-size:13px">−10.0</text>
+<text x="362.0" y="280.0" class="s b" >low cut 150 Hz</text>
+<rect x="507.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#1e2129"/>
+<text x="523.0" y="54.0" class="b" style="font-size:17px">Lead</text>
+<rect x="523.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="523.0" y="117.0" width="14.0" height="135.0" fill="#5a6274" rx="3"/>
+<text x="541.0" y="122.0" class="m" style="font-size:13px">−9.0</text>
+<rect x="585.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="585.0" y="117.0" width="14.0" height="135.0" fill="#2ec4b6" rx="3"/>
+<text x="603.0" y="122.0" class="m" style="font-size:13px">−9.0</text>
+<text x="523.0" y="280.0" class="s b" >low cut 150 Hz</text>
+<rect x="668.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#1e2129"/>
+<text x="684.0" y="54.0" class="b" style="font-size:17px">Hats</text>
+<rect x="684.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="684.0" y="210.0" width="14.0" height="42.0" fill="#5a6274" rx="3"/>
+<text x="702.0" y="215.0" class="m" style="font-size:13px">−40.0</text>
+<rect x="746.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="746.0" y="193.2" width="14.0" height="58.8" fill="#2ec4b6" rx="3"/>
+<text x="764.0" y="198.2" class="m" style="font-size:13px">−34.4</text>
+<text x="684.0" y="280.0" class="s b" >low cut 400 Hz</text>
+<text x="684.0" y="302.0" class="s b" >+5.6 dB</text>
+<rect x="829.0" y="24.0" width="147.0" height="302.0" fill="#1e2129" rx="10" stroke="#ff5e8a"/>
+<text x="845.0" y="54.0" class="b" style="font-size:17px">Master</text>
+<rect x="845.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="845.0" y="88.8" width="14.0" height="163.2" fill="#ff5e8a" rx="3"/>
+<text x="863.0" y="93.8" class="m" style="font-size:13px">+0.4</text>
+<rect x="907.0" y="72.0" width="14.0" height="180.0" fill="#14161c" rx="3"/>
+<rect x="907.0" y="108.0" width="14.0" height="144.0" fill="#2ec4b6" rx="3"/>
+<text x="925.0" y="113.0" class="m" style="font-size:13px">−6.0</text>
+<text x="845.0" y="280.0" class="s b" >−6.4 dB</text>
+</svg>

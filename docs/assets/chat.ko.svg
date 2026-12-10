@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" role="img" aria-labelledby="t" xml:lang="ko">
+<title id="t">곡을 부탁하고 스타일, 분위기, 악기를 고른 뒤 계획을 승인하면 FLowstate가 곡을 씁니다</title>
+<style>
+text{font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;fill:#c9cfda;font-size:15px}
+.b{font-weight:700;fill:#f2f4f8} .m{fill:#98a1b1} .s{font-size:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="1000" height="430" rx="14" fill="#14161c"/>
+<rect x="256.0" y="24.0" width="220.0" height="44.0" fill="#8f74ff" rx="22" fill-opacity=".28"/>
+<text x="366.0" y="52.0" class="b" text-anchor="middle" style="font-size:17px">곡 하나 만들어줘</text>
+<rect x="24.0" y="88.0" width="452.0" height="246.0" fill="#1e2129" rx="14"/>
+<text x="44.0" y="118.0" class="b" >스타일은?</text>
+<rect x="44.0" y="130.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="92.5" y="152.0" class="s" text-anchor="middle">트랩</text>
+<rect x="149.0" y="130.0" width="97.0" height="34.0" fill="#ff8a1f" rx="8" stroke="#ff8a1f"/>
+<text x="197.5" y="152.0" class="s" text-anchor="middle" style="fill:#14161c;font-weight:700">로파이</text>
+<rect x="254.0" y="130.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="302.5" y="152.0" class="s" text-anchor="middle">하우스</text>
+<rect x="359.0" y="130.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="407.5" y="152.0" class="s" text-anchor="middle">퐁크</text>
+<text x="44.0" y="194.0" class="b" >분위기는?</text>
+<rect x="44.0" y="206.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="92.5" y="228.0" class="s" text-anchor="middle">신나는</text>
+<rect x="149.0" y="206.0" width="97.0" height="34.0" fill="#ff8a1f" rx="8" stroke="#ff8a1f"/>
+<text x="197.5" y="228.0" class="s" text-anchor="middle" style="fill:#14161c;font-weight:700">슬픈</text>
+<rect x="254.0" y="206.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="302.5" y="228.0" class="s" text-anchor="middle">몽환</text>
+<rect x="359.0" y="206.0" width="97.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="407.5" y="228.0" class="s" text-anchor="middle">어두운</text>
+<text x="44.0" y="270.0" class="b" >악기는?</text>
+<rect x="44.0" y="282.0" width="132.0" height="34.0" fill="#ff8a1f" rx="8" stroke="#ff8a1f"/>
+<text x="110.0" y="304.0" class="s" text-anchor="middle" style="fill:#14161c;font-weight:700">장르 템플릿</text>
+<rect x="184.0" y="282.0" width="132.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="250.0" y="304.0" class="s" text-anchor="middle">내 채널만</text>
+<rect x="324.0" y="282.0" width="132.0" height="34.0" fill="#14161c" rx="8" stroke="#343946"/>
+<text x="390.0" y="304.0" class="s" text-anchor="middle">자동 추가</text>
+<rect x="256.0" y="358.0" width="220.0" height="44.0" fill="#8f74ff" rx="22" fill-opacity=".28"/>
+<text x="366.0" y="386.0" class="b" text-anchor="middle" style="font-size:17px">좋아, 만들어줘</text>
+<rect x="504.0" y="24.0" width="472.0" height="310.0" fill="#1e2129" rx="14"/>
+<text x="526.0" y="58.0" class="b" style="font-size:20px">이렇게 만들게요</text>
+<text x="526.0" y="88.0" class="" >E minor  ·  86 BPM  ·  40 bars</text>
+<text x="526.0" y="112.0" class="" >i – VII – VI – VII</text>
+<text x="526.0" y="191.0" class="s" >Melody</text>
+<rect x="593.5" y="172.0" width="33.2" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<rect x="629.7" y="172.0" width="69.4" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<rect x="702.1" y="172.0" width="69.4" height="28.0" fill="#ff5e8a" rx="5" opacity="1.0"/>
+<rect x="774.5" y="172.0" width="69.4" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<rect x="846.9" y="172.0" width="69.4" height="28.0" fill="#ff5e8a" rx="5" opacity="1.0"/>
+<rect x="919.3" y="172.0" width="33.2" height="28.0" fill="#ff5e8a" rx="5" opacity="0.55"/>
+<text x="526.0" y="229.0" class="s" >Chords</text>
+<rect x="593.5" y="210.0" width="33.2" height="28.0" fill="#2ec4b6" rx="5" opacity="0.55"/>
+<rect x="629.7" y="210.0" width="69.4" height="28.0" fill="#2ec4b6" rx="5" opacity="0.55"/>
+<rect x="702.1" y="210.0" width="69.4" height="28.0" fill="#2ec4b6" rx="5" opacity="1.0"/>
+<rect x="774.5" y="210.0" width="69.4" height="28.0" fill="#2ec4b6" rx="5" opacity="0.55"/>
+<rect x="846.9" y="210.0" width="69.4" height="28.0" fill="#2ec4b6" rx="5" opacity="1.0"/>
+<rect x="919.3" y="210.0" width="33.2" height="28.0" fill="#2ec4b6" rx="5" opacity="0.55"/>
+<text x="526.0" y="267.0" class="s" >Bass</text>
+<rect x="593.5" y="248.0" width="33.2" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<rect x="629.7" y="248.0" width="69.4" height="28.0" fill="#8f74ff" rx="5" opacity="0.55"/>
+<rect x="702.1" y="248.0" width="69.4" height="28.0" fill="#8f74ff" rx="5" opacity="1.0"/>
+<rect x="774.5" y="248.0" width="69.4" height="28.0" fill="#8f74ff" rx="5" opacity="0.55"/>
+<rect x="846.9" y="248.0" width="69.4" height="28.0" fill="#8f74ff" rx="5" opacity="1.0"/>
+<rect x="919.3" y="248.0" width="33.2" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<text x="526.0" y="305.0" class="s" >Drums</text>
+<rect x="593.5" y="286.0" width="33.2" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<rect x="629.7" y="286.0" width="69.4" height="28.0" fill="#ff8a1f" rx="5" opacity="0.55"/>
+<rect x="702.1" y="286.0" width="69.4" height="28.0" fill="#ff8a1f" rx="5" opacity="1.0"/>
+<rect x="774.5" y="286.0" width="69.4" height="28.0" fill="#ff8a1f" rx="5" opacity="0.55"/>
+<rect x="846.9" y="286.0" width="69.4" height="28.0" fill="#ff8a1f" rx="5" opacity="1.0"/>
+<rect x="919.3" y="286.0" width="33.2" height="28.0" fill="#14161c" rx="5" opacity="1"/>
+<text x="594.0" y="160.0" class="m" style="font-size:13px">Intro</text>
+<text x="630.2" y="160.0" class="m" style="font-size:13px">Verse</text>
+<text x="702.6" y="160.0" class="m" style="font-size:13px">Chorus</text>
+<text x="775.0" y="160.0" class="m" style="font-size:13px">Verse</text>
+<text x="847.4" y="160.0" class="m" style="font-size:13px">Chorus</text>
+<text x="919.8" y="160.0" class="m" style="font-size:13px">Outro</text>
+<rect x="504.0" y="358.0" width="472.0" height="44.0" fill="#2ec4b6" rx="12" fill-opacity=".2"/>
+<path d="M526 380l6 6 11-12" fill="none" stroke="#2ec4b6" stroke-width="3"/>
+<text x="556.0" y="386.0" class="b" >FL Studio에 노트 868개를 썼어요</text>
+</svg>

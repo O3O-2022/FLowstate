@@ -3,6 +3,8 @@
     hero.svg          the name written as piano roll notes, over a real chorus hook
     song.svg          every note of a real song plan
     genres.svg        the drum groove of every genre, looping at its own tempo
+    chat.<lang>.svg   from a request to the finished song, per README language
+    mixdoctor.svg     what the Mix Doctor finds and changes in a sample mix
     architecture.svg  how Claude reaches FL Studio
 
 Usage: uv run python scripts/make_readme_svgs.py
@@ -12,7 +14,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from flowstate import arrange, theory
+from flowstate import arrange, mixdoctor, theory
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "assets"
@@ -26,9 +28,10 @@ ORANGE, VIOLET, TEAL, PINK, CLAY = "#ff8a1f", "#8f74ff", "#2ec4b6", "#ff5e8a", "
 PLAN = arrange.plan_song("lofi", "sad", seed=11)
 
 
-def svg(name: str, height: int, title: str, style: str, body: list[str]) -> None:
+def svg(name: str, height: int, title: str, style: str, body: list[str],
+        lang: str = "en") -> None:
     """Write one figure. Without animation every figure is still complete."""
-    text = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img" aria-labelledby="t">
+    text = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img" aria-labelledby="t" xml:lang="{lang}">
 <title id="t">{escape(title)}</title>
 <style>
 text{{font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;fill:{SOFT};font-size:15px}}
@@ -208,6 +211,136 @@ def genres() -> None:
         ".p{opacity:.22;animation:go 2s steps(16) infinite}", body)
 
 
+# -------------------------------------------------------------------- chat
+CHAT = {
+    "en": {"ask": "Make me a song", "yes": "Yes, make it",
+           "genre": ("Style?", ["Trap", "Lo-fi", "House", "Phonk"]),
+           "mood": ("Mood?", ["Happy", "Sad", "Dreamy", "Dark"]),
+           "inst": ("Instruments?", ["Genre template", "My channels", "Add missing"]),
+           "plan": "The plan", "done": "{n} notes written into FL Studio",
+           "title": "You ask for a song, pick a style, mood and instruments, approve the plan, "
+                    "and FLowstate writes it"},
+    "ko": {"ask": "곡 하나 만들어줘", "yes": "좋아, 만들어줘",
+           "genre": ("스타일은?", ["트랩", "로파이", "하우스", "퐁크"]),
+           "mood": ("분위기는?", ["신나는", "슬픈", "몽환", "어두운"]),
+           "inst": ("악기는?", ["장르 템플릿", "내 채널만", "자동 추가"]),
+           "plan": "이렇게 만들게요", "done": "FL Studio에 노트 {n}개를 썼어요",
+           "title": "곡을 부탁하고 스타일, 분위기, 악기를 고른 뒤 계획을 승인하면 FLowstate가 곡을 씁니다"},
+    "ja": {"ask": "曲を作って", "yes": "OK、作って",
+           "genre": ("スタイルは？", ["トラップ", "ローファイ", "ハウス", "フォンク"]),
+           "mood": ("ムードは？", ["楽しい", "切ない", "夢幻的", "ダーク"]),
+           "inst": ("楽器は？", ["テンプレート", "自分の音", "自動で追加"]),
+           "plan": "こう作ります", "done": "FL Studio に {n} 個のノートを書きました",
+           "title": "曲を頼み、スタイル・ムード・楽器を選び、計画を承認すると FLowstate が曲を書きます"},
+    "zh-CN": {"ask": "帮我做一首歌", "yes": "好，开始吧",
+              "genre": ("什么风格？", ["Trap", "Lo-fi", "House", "Phonk"]),
+              "mood": ("什么情绪？", ["欢快", "伤感", "梦幻", "黑暗"]),
+              "inst": ("用哪些乐器？", ["风格模板", "我的通道", "自动添加"]),
+              "plan": "计划如下", "done": "已在 FL Studio 写入 {n} 个音符",
+              "title": "提出需求，选择风格、情绪和乐器，确认计划后 FLowstate 写出整首歌"},
+}
+
+
+def chat(lang: str) -> None:
+    c, height = CHAT[lang], 430
+    body = []
+
+    def said(right, y, w, text):
+        body.extend([rect(right - w, y, w, 44, VIOLET, 'rx="22" fill-opacity=".28"'),
+                     label(right - w / 2, y + 28, text, "b", 'text-anchor="middle" style="font-size:17px"')])
+
+    said(476, 24, 220, c["ask"])
+    body.append(rect(24, 88, 452, 246, PANEL, 'rx="14"'))
+    for i, (key, picked) in enumerate((("genre", 1), ("mood", 1), ("inst", 0))):
+        question, options = c[key]
+        y = 118 + i * 76
+        body.append(label(44, y, question, "b"))
+        w = (412 - 8 * (len(options) - 1)) / len(options)
+        for j, option in enumerate(options):
+            x = 44 + j * (w + 8)
+            on = j == picked
+            body += [rect(x, y + 12, w, 34, ORANGE if on else BG, f'rx="8" stroke="{ORANGE if on else LINE}"'),
+                     label(x + w / 2, y + 34, option, "s", 'text-anchor="middle"'
+                           + (' style="fill:#14161c;font-weight:700"' if on else ""))]
+    said(476, 358, 220, c["yes"])
+
+    x0, x1 = 504, W - 24
+    body += [rect(x0, 24, x1 - x0, 310, PANEL, 'rx="14"'),
+             label(x0 + 22, 58, c["plan"], "b", 'style="font-size:20px"'),
+             label(x0 + 22, 88, f'{PLAN.key}  ·  {PLAN.bpm} BPM  ·  {int(PLAN.length_beats // 4)} bars'),
+             label(x0 + 22, 112, " – ".join(PLAN.progression))]
+    left, right = x0 + 88, x1 - 22
+    sx = lambda b: left + (right - left) * b / PLAN.length_beats  # noqa: E731
+    parts = [("melody", "Melody", PINK), ("chords", "Chords", TEAL),
+             ("bass", "Bass", VIOLET), ("drums", "Drums", ORANGE)]
+    for i, (key, name, color) in enumerate(parts):
+        y = 172 + i * 38
+        body.append(label(x0 + 22, y + 19, name, "s"))
+        for s in PLAN.sections:
+            a, b = sx(s["start"]), sx(s["start"] + s["bars"] * 4)
+            on = key in s["parts"]
+            body.append(rect(a + 1.5, y, b - a - 3, 28, color if on else BG,
+                             f'rx="5" opacity="{0.55 + 0.45 * (s["name"] == "chorus") if on else 1}"'))
+    for s in PLAN.sections:
+        body.append(label(sx(s["start"]) + 2, 160, s["name"].capitalize(), "m", 'style="font-size:13px"'))
+    count = sum(len(v) for v in PLAN.parts.values())
+    body += [rect(x0, 358, x1 - x0, 44, TEAL, 'rx="12" fill-opacity=".2"'),
+             f'<path d="M{x0 + 22} 380l6 6 11-12" fill="none" stroke="{TEAL}" stroke-width="3"/>',
+             label(x0 + 52, 386, c["done"].format(n=count), "b")]
+    svg(f"chat.{lang}.svg", height, c["title"], "", body, lang)
+
+
+# -------------------------------------------------------------- mix doctor
+def mix_doctor() -> None:
+    """Run the real diagnosis on a sample mix and draw what its fixes change."""
+    def track(index, name, pan=0.0, effects=()):
+        return {"index": index, "name": name, "volume_db": 0.0, "pan": pan, "stereo_sep": 0.0,
+                "solo": False, "eq": [{"band": 0, "gain_db": 0.0, "freq_hz": 90.0}],
+                "effects": [{"slot": 0, "name": e} for e in effects]}
+
+    tracks = [track(0, "Master", effects=["Fruity Limiter"]), track(1, "Kick"), track(2, "Sub", pan=0.4),
+              track(3, "Pad"), track(4, "Lead"), track(5, "Hats")]
+    channels = [{"name": t["name"], "mixer_track": t["index"]} for t in tracks[1:]]
+    peaks = {0: 0.4, 1: -6.0, 2: -7.0, 3: -10.0, 4: -9.0, 5: -40.0}
+    changes: dict[int, list[str]] = {t["index"]: [] for t in tracks}
+    after = dict(peaks)
+    for finding in mixdoctor.diagnose(tracks, channels, peaks):
+        for op in finding.ops:
+            p = op["params"]
+            if "db" in p:
+                after[p["index"]] += p["db"]
+                text = f'{p["db"]:+.1f} dB'.replace("-", "−")
+            elif "pan" in p:
+                text = "pan → center"
+            elif "freq_hz" in p:
+                text = f'low cut {p["freq_hz"]} Hz'
+            else:
+                raise ValueError(f"no drawing for {op}")
+            changes[p["index"]].append(text)
+
+    height, top, meter = 350, 72, 180
+    gap = 14
+    w = (W - 48 - gap * 5) / 6
+    level = lambda db: meter * (min(db, 6) + 54) / 60  # noqa: E731  -54..+6 dB
+    body = []
+    for i, t in enumerate(tracks[1:] + tracks[:1]):
+        n, x = t["index"], 24 + i * (w + gap)
+        hot = peaks[n] >= 0
+        bottom = top + meter
+        body += [rect(x, 24, w, height - 48, PANEL, f'rx="10" stroke="{PINK if hot else PANEL}"'),
+                 label(x + 16, 54, t["name"], "b", 'style="font-size:17px"')]
+        for k, (db, color) in enumerate(((peaks[n], PINK if hot else "#5a6274"), (after[n], TEAL))):
+            mx = x + 16 + k * 62
+            h = level(db)
+            body += [rect(mx, top, 14, meter, BG, 'rx="3"'), rect(mx, bottom - h, 14, h, color, 'rx="3"'),
+                     label(mx + 18, max(top + 12, bottom - h + 5), f"{db:+.1f}".replace("-", "−"), "m",
+                           'style="font-size:13px"')]
+        for k, text in enumerate(changes[n] or ["OK"]):
+            body.append(label(x + 16, bottom + 28 + k * 22, text, "s b" if changes[n] else "s m"))
+    svg("mixdoctor.svg", height, "Peak levels of a sample mix before and after the Mix Doctor's fixes, "
+        "with each change it makes", "", body)
+
+
 # ------------------------------------------------------------ architecture
 def architecture() -> None:
     server = (ROOT / "src" / "flowstate" / "server.py").read_text(encoding="utf-8")
@@ -266,4 +399,7 @@ if __name__ == "__main__":
     hero()
     song()
     genres()
+    for language in CHAT:
+        chat(language)
+    mix_doctor()
     architecture()

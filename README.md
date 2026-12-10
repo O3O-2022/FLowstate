@@ -2,7 +2,12 @@
 
 <h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
-**Make music in FL Studio by talking to Claude.**
+### Say one sentence. Get a whole song in FL Studio.
+
+Real notes in your piano roll, on real instruments, ready for you to edit.<br>
+No music theory and no FL Studio experience needed. Free and open source.
+
+[![Install free](https://img.shields.io/badge/Install_free-FF8A1F?style=for-the-badge)](#install-windows-fl-studio-2024) [![Compare](https://img.shields.io/badge/Compare-343946?style=for-the-badge)](#how-it-compares)
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
@@ -30,6 +35,38 @@
   <img src="docs/assets/song.svg" alt="The song FLowstate wrote: sections and notes per part">
 </p>
 
+## Why FLowstate
+
+Most FL Studio MCP servers give your AI a set of controls and leave the music
+to it. FLowstate has its own **song builder**.
+
+- **A whole song, not a loop.** Pick a genre and a mood. Drums, bass, chords
+  and melody are written for every section, and the hook returns in each chorus.
+- **Notes, not an audio file.** Everything lands in the piano roll. Change a
+  chord, swap the synth, keep the part you like.
+- **You decide first.** Claude asks with simple choices and shows the plan.
+  Nothing is written until you say yes.
+- **Setup does the fiddly part.** One command creates the MIDI port, fills in
+  FL's MIDI settings and registers Claude.
+- **Safe in a café.** Turn on headphones-only mode
+  (`FLOWSTATE_HEADPHONES_ONLY=1` in the MCP config) and FLowstate refuses to
+  play through your speakers.
+
+## How a song is made
+
+<p align="center">
+  <img src="docs/assets/chat.en.svg" alt="From request to song">
+</p>
+
+1. **You ask:** "Make me a song."
+2. **Claude asks back** (multiple choice): genre, mood, tempo, length, and
+   which instruments to use:
+   - **Genre template:** FL's own template for the genre, full band ready.
+   - **My channels only:** the sounds already in your project.
+   - **Add automatically:** keep your project and add missing instruments.
+3. **Claude shows the plan:** key, tempo, chords, sections, who plays what.
+4. **You say yes**, and FLowstate writes every part into FL.
+
 ## What it can do
 
 | | |
@@ -53,30 +90,36 @@ Each card is the genre's real drum groove, looping at its own tempo:
   <img src="docs/assets/genres.svg" alt="Drum grooves and tempo ranges of the 11 genres, and the 7 moods">
 </p>
 
-## How a song is made
+## Mix Doctor
 
-1. **You ask:** "Make me a song."
-2. **Claude asks back** (multiple choice): genre, mood, tempo, length, and
-   which instruments to use:
-   - **Genre template:** FL's own template for the genre, full band ready.
-   - **My channels only:** the sounds already in your project.
-   - **Add automatically:** keep your project and add missing instruments.
-3. **Claude shows the plan:** key, tempo, chords, sections, who plays what.
-4. **You say yes**, and FLowstate writes every part into FL.
-
-## How it works
+Ask "is my mix OK?" It finds the problems, explains them in plain words and
+fixes only what you approve. One request puts everything back.
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Claude to FLowstate server to FL Studio">
+  <img src="docs/assets/mixdoctor.svg" alt="A sample mix before and after the Mix Doctor's fixes">
 </p>
 
-FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
-ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
-dedicated virtual MIDI port (about 1 ms per call; 1,400+ calls per
-second in a stress test without errors). Notes are written by a piano roll
-script that FLowstate regenerates for every job. FL's API cannot create
-channels, so new instruments are clones of a synth in the project (FL's own
-Alt+C) that FLowstate then reshapes.
+<p align="center"><sub>The real diagnosis run on a sample mix: peaks in dBFS before (left) and expected after the fader changes (right).</sub></p>
+
+## How it compares
+
+| | **FLowstate** | [karl-andres](https://github.com/karl-andres/fl-studio-mcp) | [rosasynthesiz](https://github.com/rosasynthesiz/flstudio-mcp) | [fLMCP](https://github.com/geezoria/FLStudioMCP) | [PostFader](https://github.com/synopsys0/postfader-fl-studio-mcp) |
+|---|---|---|---|---|---|
+| Whole song from a genre and a mood | ✅ one call, into the piano roll | — | The AI writes the notes, exported as a MIDI file | Separate part generators, or a project file from patterns the AI writes | Multi-step draft plan |
+| Installer fills in FL's MIDI settings on Windows | ✅ | By hand | By hand | ✅ | By hand |
+| Refuses to play through speakers | ✅ optional | — | — | — | — |
+| Guides in Korean, Japanese and Chinese | ✅ | — | — | — | — |
+| Mix diagnosis | ✅ | — | ✅ | ✅ | ✅ |
+| Loudness (LUFS) | — | — | — | ✅ | ✅ |
+| macOS | Not yet | ✅ | ✅ | ✅ most tools | ✅ |
+| FL Studio version | 2024+ | 20.7+ | 2025+ | 2024+ | 2026 |
+
+Checked in each project's README and source code on 10 December 2026; "—" means
+we did not find it. Something out of date? Please
+[open an issue](https://github.com/O3O-2022/FLowstate/issues).
+
+**In short:** to go from an idea to a full song, use FLowstate. If you need
+macOS or loudness measurement today, fLMCP and PostFader are good choices.
 
 ## Install (Windows, FL Studio 2024+)
 
@@ -124,6 +167,38 @@ Under the hood: `fl_make_song(instruments_mode="existing", roles={"bass": 3, ...
 `fl_compose_*(channel=...)`, `fl_drum_groove(channels_map=...)` for one-shot
 samples on the step sequencer, `fl_drum_groove(fpc_channel=...)` for drum
 plugins, and `fl_add_instrument(role)` for anything that is missing.
+
+## How it works
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Claude to FLowstate server to FL Studio">
+</p>
+
+FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
+ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
+dedicated virtual MIDI port (about 1 ms per call; 1,400+ calls per
+second in a stress test without errors). Notes are written by a piano roll
+script that FLowstate regenerates for every job. FL's API cannot create
+channels, so new instruments are clones of a synth in the project (FL's own
+Alt+C) that FLowstate then reshapes.
+
+## FAQ
+
+**Do I need to know FL Studio or music theory?** No. Say what you want in your
+own words; Claude asks about the rest.
+
+**Can I edit the result?** Yes. It is ordinary piano roll notes on ordinary
+channels.
+
+**Can it use my own plugins and samples?** Yes, any channel in your project.
+See [Use your own sounds](#use-your-own-sounds).
+
+**What does it cost?** FLowstate is free under the MIT license. You need FL
+Studio and Claude.
+
+**Does it upload my project?** FLowstate runs on your PC and makes no internet
+requests of its own. Claude sees what the tools report, such as channel names
+and levels.
 
 ## Limitations (honest)
 

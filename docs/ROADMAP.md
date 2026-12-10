@@ -4,9 +4,10 @@ Goal: the FL Studio MCP that reaches the most of FL Studio, so Claude can
 raise the quality of a song (arrangement, sound, mix) and keep the project
 lean.
 
-Other FL Studio MCPs mostly send MIDI notes and press play. This one talks
-to FL through a two-way JSON bridge, so it can *read* the project, measure
-it, and change almost anything the FL scripting API exposes.
+What sets it apart is the built-in song builder: a genre and a mood become a
+full arrangement in the piano roll. It talks to FL through a two-way JSON
+bridge, so it can also *read* the project, measure it, and change almost
+anything the FL scripting API exposes.
 
 ## P0 — Bridge (done)
 - JSON over MIDI SysEx through loopMIDI (FL's sandbox blocks sockets and
