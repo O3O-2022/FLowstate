@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t">
+<title id="t">Claude talks to the FLowstate server over MCP; the server reaches FL Studio through MIDI SysEx and a generated piano roll script</title>
+<style>
+text{font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;fill:#c9cfda;font-size:15px}
+.b{font-weight:700;fill:#f2f4f8} .m{fill:#98a1b1} .s{font-size:14px}
+@keyframes go{to{stroke-dashoffset:-48}}
+.w{stroke-dasharray:10 38;animation:go 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="1000" height="420" rx="14" fill="#14161c"/>
+<rect x="24.0" y="24.0" width="190.0" height="372.0" fill="#1e2129" rx="12" stroke="#343946" stroke-width="1.5"/>
+<circle cx="49" cy="55" r="6" fill="#d97757"/>
+<text x="64.0" y="62.0" class="b" style="font-size:20px">Claude</text>
+<text x="44.0" y="88.0" class="s m" >Code or Desktop</text>
+<rect x="44.0" y="110.0" width="150.0" height="1.0" fill="#343946" />
+<text x="44.0" y="131.0" class="b" >You talk</text>
+<text x="44.0" y="149.0" class="s m" >in any language</text>
+<rect x="44.0" y="204.0" width="150.0" height="1.0" fill="#343946" />
+<text x="44.0" y="225.0" class="b" >FLowstate skill</text>
+<text x="44.0" y="243.0" class="s m" >knows the workflow</text>
+<rect x="44.0" y="298.0" width="150.0" height="1.0" fill="#343946" />
+<text x="44.0" y="319.0" class="b" >56 tools</text>
+<text x="44.0" y="337.0" class="s m" >fl_make_song, …</text>
+<rect x="298.0" y="24.0" width="270.0" height="372.0" fill="#1e2129" rx="12" stroke="#343946" stroke-width="1.5"/>
+<circle cx="323" cy="55" r="6" fill="#8f74ff"/>
+<text x="338.0" y="62.0" class="b" style="font-size:20px">FLowstate</text>
+<text x="318.0" y="88.0" class="s m" >MCP server in Python</text>
+<rect x="318.0" y="110.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="131.0" class="b" >Song builder</text>
+<text x="318.0" y="149.0" class="s m" >genre × mood → arrangement</text>
+<rect x="318.0" y="157.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="178.0" class="b" >Theory engine</text>
+<text x="318.0" y="196.0" class="s m" >keys, chords, voice leading</text>
+<rect x="318.0" y="204.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="225.0" class="b" >Piano roll writer</text>
+<text x="318.0" y="243.0" class="s m" >a new script for every job</text>
+<rect x="318.0" y="251.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="272.0" class="b" >Mix Doctor</text>
+<text x="318.0" y="290.0" class="s m" >finds, fixes and reverts</text>
+<rect x="318.0" y="298.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="319.0" class="b" >Headphones guard</text>
+<text x="318.0" y="337.0" class="s m" >no sound on speakers</text>
+<rect x="318.0" y="345.0" width="230.0" height="1.0" fill="#343946" />
+<text x="318.0" y="366.0" class="b" >Crash guard</text>
+<text x="318.0" y="384.0" class="s m" >safe plugin calls</text>
+<rect x="718.0" y="24.0" width="258.0" height="372.0" fill="#1e2129" rx="12" stroke="#343946" stroke-width="1.5"/>
+<circle cx="743" cy="55" r="6" fill="#ff8a1f"/>
+<text x="758.0" y="62.0" class="b" style="font-size:20px">FL Studio</text>
+<text x="738.0" y="88.0" class="s m" >2024 and newer</text>
+<rect x="738.0" y="110.0" width="218.0" height="1.0" fill="#343946" />
+<text x="738.0" y="131.0" class="b" >MIDI script</text>
+<text x="738.0" y="149.0" class="s m" >channels, steps, patterns</text>
+<rect x="738.0" y="298.0" width="218.0" height="1.0" fill="#343946" />
+<text x="738.0" y="319.0" class="b" >Piano roll script</text>
+<text x="738.0" y="337.0" class="s m" >notes, slides, markers</text>
+<text x="738.0" y="169.0" class="s m" >mixer, EQ, routing, plugins</text>
+<text x="738.0" y="189.0" class="s m" >tempo, transport, undo</text>
+<text x="738.0" y="209.0" class="s m" >~400 API functions</text>
+<path d="M227 196H285" stroke="#d97757" stroke-width="2" opacity=".4"/>
+<path d="M227 196H285" stroke="#d97757" stroke-width="3" class="w"/>
+<path d="M285 190L294 196L285 202z" fill="#d97757"/><path d="M227 190L218 196L227 202z" fill="#d97757"/>
+<text x="256.0" y="182.0" class="b s" text-anchor="middle">MCP</text>
+<path d="M583 160H703" stroke="#8f74ff" stroke-width="2" opacity=".4"/>
+<path d="M583 160H703" stroke="#8f74ff" stroke-width="3" class="w"/>
+<path d="M703 154L712 160L703 166z" fill="#8f74ff"/><path d="M583 154L574 160L583 166z" fill="#8f74ff"/>
+<text x="643.0" y="146.0" class="b s" text-anchor="middle">SysEx over MIDI</text>
+<text x="643.0" y="185.0" class="s m" text-anchor="middle">~1 ms per call</text>
+<path d="M574 320H703" stroke="#ff8a1f" stroke-width="2" opacity=".4"/>
+<path d="M574 320H703" stroke="#ff8a1f" stroke-width="3" class="w"/>
+<path d="M703 314L712 320L703 326z" fill="#ff8a1f"/>
+<text x="643.0" y="306.0" class="b s" text-anchor="middle">Generated script</text>
+<text x="643.0" y="345.0" class="s m" text-anchor="middle">run by Ctrl+Alt+Y</text>
+</svg>

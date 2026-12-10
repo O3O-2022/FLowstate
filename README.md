@@ -1,6 +1,6 @@
 <div align="center">
 
-# FLowstate
+<h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
 **Make music in FL Studio by talking to Claude.**
 
@@ -27,7 +27,7 @@
 > chorus, outro. (Recorded live; the melody starts at the chorus, bar 13.)
 
 <p align="center">
-  <img src="docs/assets/song.png" alt="The song FLowstate wrote: sections and notes per part">
+  <img src="docs/assets/song.svg" alt="The song FLowstate wrote: sections and notes per part">
 </p>
 
 ## What it can do
@@ -47,6 +47,12 @@
 56 tools in total. Claude learns how to use them from the bundled skill. You
 can speak any language Claude understands.
 
+Each card is the genre's real drum groove, looping at its own tempo:
+
+<p align="center">
+  <img src="docs/assets/genres.svg" alt="Drum grooves and tempo ranges of the 11 genres, and the 7 moods">
+</p>
+
 ## How a song is made
 
 1. **You ask:** "Make me a song."
@@ -61,12 +67,12 @@ can speak any language Claude understands.
 ## How it works
 
 <p align="center">
-  <img src="docs/assets/architecture.png" alt="Claude to FLowstate server to FL Studio">
+  <img src="docs/assets/architecture.svg" alt="Claude to FLowstate server to FL Studio">
 </p>
 
 FL Studio's Python sandbox blocks sockets, files, pipes, shared memory and
 ctypes, so FLowstate talks to FL through MIDI System Exclusive messages on a
-a dedicated virtual MIDI port (about 1 ms per call; 1,400+ calls per
+dedicated virtual MIDI port (about 1 ms per call; 1,400+ calls per
 second in a stress test without errors). Notes are written by a piano roll
 script that FLowstate regenerates for every job. FL's API cannot create
 channels, so new instruments are clones of a synth in the project (FL's own
@@ -140,12 +146,12 @@ plugins, and `fl_add_instrument(role)` for anything that is missing.
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 63 tests, no FL Studio needed (fake FL modules)
+uv run pytest               # 65 tests, no FL Studio needed (fake FL modules)
 uv run python scripts/smoke_mcp.py fl_ping   # talk to a running FL over MCP
 ```
 
-README visuals are reproducible: `scripts/make_song_figure.py` draws the song
-figure from a real plan, `scripts/record_demo.py` records only FL's window
+README visuals are reproducible: `scripts/make_readme_svgs.py` draws the
+SVGs from the real song plan, grooves and tool count, `scripts/record_demo.py` records only FL's window
 while a song is built, `scripts/prepare_demo_frames.py` crops and captions the
 frames, FilmCraft turns them into `demo.gif` / `demo.mp4`, and
 `scripts/optimize_gif.py` merges duplicate frames.

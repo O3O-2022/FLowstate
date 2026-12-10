@@ -1,6 +1,6 @@
 <div align="center">
 
-# FLowstate
+<h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
 **对 Claude 说话，就能在 FL Studio 里做音乐。**
 
@@ -27,7 +27,7 @@
 > （真实录制；旋律从第 13 小节的副歌开始。）
 
 <p align="center">
-  <img src="docs/assets/song.png" alt="FLowstate 写出的歌曲：各段落与各声部的音符">
+  <img src="docs/assets/song.svg" alt="FLowstate 写出的歌曲：各段落与各声部的音符">
 </p>
 
 ## 能做什么
@@ -47,6 +47,12 @@
 共 56 个工具，Claude 通过附带的技能学会使用方法。只要是 Claude 能理解的语言，
 用哪种语言说都可以。
 
+下面每张卡片都是该风格真实的鼓点，并按各自的速度循环：
+
+<p align="center">
+  <img src="docs/assets/genres.svg" alt="11 种风格的鼓点与速度，以及 7 种情绪">
+</p>
+
 ## 歌曲是怎样做出来的
 
 1. **你说：**“帮我做一首歌。”
@@ -60,7 +66,7 @@
 ## 工作原理
 
 <p align="center">
-  <img src="docs/assets/architecture.png" alt="Claude → FLowstate 服务器 → FL Studio">
+  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 服务器 → FL Studio">
 </p>
 
 FL Studio 的 Python 沙盒屏蔽了套接字、文件、管道、共享内存和 ctypes，因此
@@ -132,12 +138,12 @@ FLowstate 可以为 **工程中已有的任何乐器或采样** 写音乐：你�
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 63 个测试，无需 FL Studio（模拟的 FL 模块）
+uv run pytest               # 65 个测试，无需 FL Studio（模拟的 FL 模块）
 uv run python scripts/smoke_mcp.py fl_ping   # 通过 MCP 与运行中的 FL 通信
 ```
 
-README 中的图片和视频都可以重新生成：`scripts/make_song_figure.py` 根据真实计划
-绘制歌曲图，`scripts/record_demo.py` 在制作歌曲时只录制 FL 窗口，
+README 中的图片和视频都可以重新生成：`scripts/make_readme_svgs.py` 根据真实的歌曲
+计划、鼓点和工具数量绘制 SVG，`scripts/record_demo.py` 在制作歌曲时只录制 FL 窗口，
 `scripts/prepare_demo_frames.py` 裁剪并添加字幕，FilmCraft 生成 `demo.gif` /
 `demo.mp4`，`scripts/optimize_gif.py` 合并重复帧。
 

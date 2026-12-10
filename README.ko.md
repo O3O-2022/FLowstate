@@ -1,6 +1,6 @@
 <div align="center">
 
-# FLowstate
+<h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
 **Claude에게 말로 하면, FL Studio에서 음악이 만들어집니다.**
 
@@ -27,7 +27,7 @@
 > 씁니다. (실제 녹화. 멜로디는 13마디 코러스부터 시작합니다.)
 
 <p align="center">
-  <img src="docs/assets/song.png" alt="FLowstate가 쓴 곡: 구간별, 파트별 노트">
+  <img src="docs/assets/song.svg" alt="FLowstate가 쓴 곡: 구간별, 파트별 노트">
 </p>
 
 ## 할 수 있는 것
@@ -47,6 +47,12 @@
 도구는 모두 56개이고, Claude는 함께 들어 있는 스킬로 사용법을 익힙니다.
 Claude가 이해하는 언어라면 무엇으로 말해도 됩니다.
 
+아래 카드는 장르별 실제 드럼 그루브이고, 각자의 템포로 반복됩니다.
+
+<p align="center">
+  <img src="docs/assets/genres.svg" alt="장르 11종의 드럼 그루브와 템포, 분위기 7종">
+</p>
+
 ## 곡이 만들어지는 과정
 
 1. **요청:** "곡 하나 만들어줘."
@@ -60,7 +66,7 @@ Claude가 이해하는 언어라면 무엇으로 말해도 됩니다.
 ## 동작 방식
 
 <p align="center">
-  <img src="docs/assets/architecture.png" alt="Claude → FLowstate 서버 → FL Studio">
+  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate 서버 → FL Studio">
 </p>
 
 FL Studio의 Python 샌드박스는 소켓, 파일, 파이프, 공유 메모리, ctypes를 모두
@@ -136,12 +142,12 @@ FLowstate는 **프로젝트에 이미 들어 있는 악기나 샘플이라면 �
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 테스트 63개, FL Studio 없이 실행 (가짜 FL 모듈)
+uv run pytest               # 테스트 65개, FL Studio 없이 실행 (가짜 FL 모듈)
 uv run python scripts/smoke_mcp.py fl_ping   # 실행 중인 FL과 MCP로 통신
 ```
 
-README의 그림과 영상은 모두 다시 만들 수 있습니다. `scripts/make_song_figure.py`가
-실제 계획으로 곡 그림을 그리고, `scripts/record_demo.py`가 곡을 만드는 동안 FL
+README의 그림과 영상은 모두 다시 만들 수 있습니다. `scripts/make_readme_svgs.py`가
+실제 곡 계획, 그루브, 도구 수로 SVG를 그리고, `scripts/record_demo.py`가 곡을 만드는 동안 FL
 창만 녹화하고, `scripts/prepare_demo_frames.py`가 자르고 자막을 넣고, FilmCraft가
 `demo.gif` / `demo.mp4`로 만들고, `scripts/optimize_gif.py`가 같은 프레임을
 합칩니다.

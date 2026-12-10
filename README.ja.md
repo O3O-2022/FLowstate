@@ -1,6 +1,6 @@
 <div align="center">
 
-# FLowstate
+<h1><img src="docs/assets/hero.svg" width="100%" alt="FLowstate"></h1>
 
 **Claude に話しかけるだけで、FL Studio で音楽が作れます。**
 
@@ -27,7 +27,7 @@
 > 40 小節の曲を書きます。(実際の録画。メロディは 13 小節目のコーラスから。)
 
 <p align="center">
-  <img src="docs/assets/song.png" alt="FLowstate が書いた曲：セクションとパートごとのノート">
+  <img src="docs/assets/song.svg" alt="FLowstate が書いた曲：セクションとパートごとのノート">
 </p>
 
 ## できること
@@ -47,6 +47,12 @@
 ツールは全部で 56 個。Claude は同梱のスキルから使い方を学びます。Claude が
 理解できる言語なら何語で話しても大丈夫です。
 
+下のカードは各ジャンルの実際のドラムグルーヴで、それぞれのテンポでループします。
+
+<p align="center">
+  <img src="docs/assets/genres.svg" alt="11 ジャンルのドラムグルーヴとテンポ、7 つのムード">
+</p>
+
 ## 曲ができるまで
 
 1. **お願いする:**「曲を作って」
@@ -60,7 +66,7 @@
 ## 仕組み
 
 <p align="center">
-  <img src="docs/assets/architecture.png" alt="Claude → FLowstate サーバー → FL Studio">
+  <img src="docs/assets/architecture.svg" alt="Claude → FLowstate サーバー → FL Studio">
 </p>
 
 FL Studio の Python サンドボックスはソケット、ファイル、パイプ、共有メモリ、
@@ -137,12 +143,12 @@ FLowstate は **プロジェクトに入っている楽器やサンプルなら�
 
 ```bash
 uv sync --extra dev
-uv run pytest               # 63 テスト、FL Studio 不要 (偽の FL モジュール)
+uv run pytest               # 65 テスト、FL Studio 不要 (偽の FL モジュール)
 uv run python scripts/smoke_mcp.py fl_ping   # 起動中の FL と MCP で通信
 ```
 
-README の画像と動画はすべて再生成できます。`scripts/make_song_figure.py` が実際の
-計画から曲の図を描き、`scripts/record_demo.py` が曲の作成中に FL のウィンドウだけを
+README の画像と動画はすべて再生成できます。`scripts/make_readme_svgs.py` が実際の
+曲の計画・グルーヴ・ツール数から SVG を描き、`scripts/record_demo.py` が曲の作成中に FL のウィンドウだけを
 録画し、`scripts/prepare_demo_frames.py` が切り抜きと字幕を入れ、FilmCraft が
 `demo.gif` / `demo.mp4` にし、`scripts/optimize_gif.py` が同じフレームをまとめます。
 
