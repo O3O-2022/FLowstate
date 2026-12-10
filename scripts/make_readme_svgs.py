@@ -1,6 +1,6 @@
 """Draw the README's animated SVGs from FLowstate's own data.
 
-    hero.svg          the name written as piano roll notes, over a real chorus hook
+    hero.svg          the logo in a piano roll, over a real chorus hook
     song.svg          every note of a real song plan
     genres.svg        the drum groove of every genre, looping at its own tempo
     chat.<lang>.svg   from a request to the finished song, per README language
@@ -56,16 +56,35 @@ def label(x, y, text, cls="", extra="") -> str:
 
 
 # -------------------------------------------------------------------- hero
-GLYPHS = {
-    "F": "##### #.... #.... ####. #.... #.... #....",
-    "L": "#.... #.... #.... #.... #.... #.... #####",
-    "o": "..... ..... .###. #...# #...# #...# .###.",
-    "w": "..... ..... #...# #...# #.#.# #.#.# .#.#.",
-    "s": "..... ..... .#### #.... .###. ....# ####.",
-    "t": ".#.. .#.. #### .#.. .#.. .#.. ..##",
-    "a": "..... ..... .###. ....# .#### #...# .####",
-    "e": "..... ..... .###. #...# ##### #.... .####",
+# The wordmark, drawn as one round pen line per letter: (width, path).
+# Cap height 160, lowercase height 100, baseline at y=160.
+LETTERS = {
+    "F": (82, "M0 160V34Q0 0 34 0H82M0 84H66"),
+    "L": (74, "M0 0V126Q0 160 34 160H74"),
+    "o": (100, "M50 60A50 50 0 1 1 50 160A50 50 0 1 1 50 60Z"),
+    "w": (136, "M0 60V126A34 34 0 0 0 68 126V84M68 126A34 34 0 0 0 136 126V60"),
+    "s": (80, "M76 74C68 63 56 60 42 60C18 60 5 70 5 85C5 103 22 106 41 109C62 112 80 117 80 135"
+              "C80 151 64 160 41 160C22 160 8 154 0 143"),
+    "t": (58, "M20 18V126Q20 160 54 160H58M0 60H56"),
+    "a": (100, "M100 110A50 50 0 1 0 100 110.1M100 60V160"),
+    "e": (100, "M2 110H100A50 50 0 1 0 86 144"),
 }
+PEN, SPACING = 25, 46
+
+
+def wordmark(x: float, y: float, width: float) -> list[tuple[float, str, str]]:
+    """The logo's letters as (x, colour, svg path); y is the cap line."""
+    word = "FLowstate"
+    scale = width / (sum(LETTERS[c][0] + SPACING for c in word) - SPACING + PEN)
+    x += PEN / 2 * scale
+    out = []
+    for i, c in enumerate(word):
+        w, d = LETTERS[c]
+        color = ORANGE if i < 2 else "#f2f4f8"
+        out.append((x, color, f'd="{d}" transform="translate({x:.1f} {y:.1f}) scale({scale:.4f})" fill="none" '
+                              f'stroke-width="{PEN}" stroke-linecap="round" stroke-linejoin="round"'))
+        x += (w + SPACING) * scale
+    return out
 
 
 def hero() -> None:
@@ -94,17 +113,9 @@ def hero() -> None:
         delay = (x - x0) / (x1 - x0) * loop
         body.append(rect(x, y, w, h, color, f'rx="2.5" class="n" style="--c:{color};animation-delay:{delay:.2f}s"'))
 
-    word = "FLowstate"
-    cols = sum(len(GLYPHS[c].split()[0]) + 1 for c in word) - 1
-    cell = (x1 - x0 - 96) / cols
-    x = x0 + 48
-    for i, c in enumerate(word):
-        glyph = GLYPHS[c].split()
-        for r, line in enumerate(glyph):
-            for run in re.finditer("#+", line):
-                note(x + run.start() * cell, top + (r + 2) * row_h + 1.5,
-                     len(run.group()) * cell - 1.5, row_h - 3, ORANGE if i < 2 else TEAL)
-        x += (len(glyph[0]) + 1) * cell
+    for x, color, path in wordmark(x0 + 70, 50, x1 - x0 - 140):
+        delay = (x - x0) / (x1 - x0) * loop
+        body.append(f'<path {path} stroke="{color}" class="l" style="--c:{color};animation-delay:{delay:.2f}s"/>')
 
     # under the name: the chorus hook of the song in the demo
     lane = roll_h
@@ -118,10 +129,11 @@ def hero() -> None:
         note(nx + 1, ny, n["length"] / beats * (x1 - x0) - 2, 8, PINK)
 
     body.append(f'<g class="p">{rect(x0 - 1, 0, 2, height, "#ffffff")}</g></g>')
-    svg("hero.svg", height, "FLowstate, written as notes in a piano roll",
+    svg("hero.svg", height, "FLowstate",
         f"""@keyframes hit{{0%,2%{{fill:#fff}}7%,100%{{fill:var(--c)}}}}
 @keyframes go{{to{{transform:translateX({x1 - x0}px)}}}}
-.n{{animation:hit {loop:.2f}s linear infinite}} .p{{opacity:.8;animation:go {loop:.2f}s linear infinite}}""", body)
+@keyframes glow{{0%,3%{{stroke:{TEAL}}}9%,100%{{stroke:var(--c)}}}}
+.l{{animation:glow {loop:.2f}s linear infinite}} .n{{animation:hit {loop:.2f}s linear infinite}} .p{{opacity:.8;animation:go {loop:.2f}s linear infinite}}""", body)
 
 
 # -------------------------------------------------------------------- song
